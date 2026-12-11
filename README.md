@@ -1,9 +1,14 @@
-# Galung Platform — Starter
+# Galung Platform
 
 Monorepo awal untuk platform Galung:
+
 - `apps/web`: website publik
 - `apps/cms`: dashboard CMS
 - `packages/database`: Prisma schema dan konfigurasi PostgreSQL
+- `packages/ui`, `packages/auth`, `packages/config`, `packages/types`: shared packages
+
+Dokumentasi arsitektur tersedia di `docs/architecture.md`, dengan panduan
+struktur folder, workflow development, teknologi, dan deployment.
 
 ## Prasyarat
 
@@ -44,29 +49,33 @@ Jika GitHub meminta autentikasi, gunakan GitHub CLI atau HTTPS credential manage
 ## Database
 
 1. Buat PostgreSQL managed database melalui Vercel Marketplace (Prisma Postgres) atau provider PostgreSQL yang dipilih.
-2. Salin connection string ke `packages/database/.env` (jangan commit file ini).
+2. Salin `.env.example` menjadi `.env` di root (jangan commit file ini), lalu isi
+   `DATABASE_URL`.
 3. Dari root repository, jalankan:
 
 ```bash
-pnpm --filter @galung/database add -D prisma
-pnpm --filter @galung/database add @prisma/client
-pnpm --filter @galung/database exec prisma generate
-pnpm --filter @galung/database exec prisma migrate dev --name init
+pnpm install --frozen-lockfile
+pnpm --filter @galung/database db:validate
+pnpm --filter @galung/database db:generate
+pnpm --filter @galung/database db:migrate
 ```
 
-Catatan: schema menggunakan Prisma ORM versi terbaru. Periksa panduan versi Prisma yang dipasang sebelum menjalankan migrasi production. Jalankan migrasi production melalui pipeline terkontrol, bukan saat request website.
+Prisma dikunci ke versi `7.10.1`. Jalankan migration production melalui
+pipeline terkontrol dengan `db:migrate:deploy`, bukan saat request website.
 
 ## Vercel
 
 Buat dua Vercel Projects yang mengimpor repository yang sama:
 
 ### Project website
+
 - Project name: `galung-web`
 - Root Directory: `apps/web`
 - Domain: `galung.id`
 - Framework: Next.js
 
 ### Project CMS
+
 - Project name: `galung-cms`
 - Root Directory: `apps/cms`
 - Domain: `cms.galung.id`
@@ -74,6 +83,8 @@ Buat dua Vercel Projects yang mengimpor repository yang sama:
 
 Untuk monorepo, pastikan konfigurasi install/build menggunakan workspace root dan filter package yang sesuai. Lakukan deployment preview terlebih dahulu sebelum menghubungkan domain production.
 
-## Status starter
+## Status Fase 1
 
-Ini adalah fondasi UI dan struktur repository, belum merupakan CMS siap produksi. Login, RBAC, API konten, Page Builder, media upload, workflow publikasi, webhook revalidation, dan migrasi data lama harus diimplementasikan serta diuji sebelum peluncuran.
+Fondasi monorepo dan kedua aplikasi lokal tersedia. Fitur CMS seperti login,
+RBAC, API konten, Page Builder, media upload, workflow publikasi, dan webhook
+revalidation menjadi fase berikutnya.

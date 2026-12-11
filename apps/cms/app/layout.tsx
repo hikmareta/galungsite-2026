@@ -3,9 +3,13 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Galung CMS",
-  description: "Content management system for Galung."
+  description: "Content management system for Galung.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="id"><body>{children}</body></html>;
+  return (
+    <html lang="id">
+      <body>{children}</body>
+    </html>
+  );
 }

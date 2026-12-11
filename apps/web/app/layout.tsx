@@ -4,9 +4,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: {
     default: "Galung — Musik untuk Semua",
-    template: "%s | Galung"
+    template: "%s | Galung",
   },
-  description: "Galung membantu semua orang bermain angklung bersama melalui pengalaman visual yang inklusif."
+  description:
+    "Galung membantu semua orang bermain angklung bersama melalui pengalaman visual yang inklusif.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

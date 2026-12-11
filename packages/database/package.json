@@ -2,15 +2,22 @@
   "name": "@galung/database",
   "version": "0.1.0",
   "private": true,
+  "exports": {
+    ".": "./src/client.ts"
+  },
   "scripts": {
+    "db:validate": "prisma validate",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:studio": "prisma studio"
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "prisma": "latest"
+    "@types/node": "22.20.8",
+    "prisma": "7.10.1"
   },
   "dependencies": {
-    "@prisma/client": "latest"
+    "@prisma/client": "7.10.1"
   }
 }

@@ -1,11 +1,8 @@
 node_modules
-.pnpm-store
-.next
 .turbo
+.next
+*.tsbuildinfo
+packages/database/generated
 .env
 .env.*
 !.env.example
-.vercel
-dist
-coverage
-.DS_Store
