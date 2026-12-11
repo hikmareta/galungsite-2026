@@ -7,11 +7,15 @@ Buat dua Vercel Project dari repository yang sama:
 | `galung-web` | `apps/web`     | `galung.id`     |
 | `galung-cms` | `apps/cms`     | `cms.galung.id` |
 
-Setiap aplikasi memiliki `vercel.json` yang menetapkan install command
-`pnpm install --frozen-lockfile` dan build command workspace filter. Pastikan
-Root Directory disetel sesuai tabel dan Vercel menjalankan command dari root
-repository workspace. Environment variable diset per project di Vercel;
+Setiap aplikasi memiliki `vercel.json` yang berpindah ke root workspace sebelum
+menjalankan install dan build. Pastikan Root Directory disetel sesuai tabel;
+pengaturan ini diperlukan agar Vercel menemukan `next` pada `package.json`
+aplikasi. Environment variable diset per project di Vercel;
 `DATABASE_URL` hanya tersedia di CMS dan server side yang memerlukannya.
+
+Atur Node.js Version project Vercel ke `22.x` atau lebih baru. Prisma 7
+memerlukan Node.js minimal `20.19.0` dan package aplikasi juga menetapkan
+engine tersebut.
 
 Verifikasi preview:
 
