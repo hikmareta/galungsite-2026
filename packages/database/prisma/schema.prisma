@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum Locale {
+  id
+  en
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(EDITOR)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Page {
+  id          String            @id @default(cuid())
+  key         String            @unique
+  status      ContentStatus     @default(DRAFT)
+  translations PageTranslation[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model PageTranslation {
+  id          String        @id @default(cuid())
+  pageId      String
+  locale      Locale
+  title       String
+  slug        String
+  description String?
+  sections    Json
+  page        Page          @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([pageId, locale])
+  @@unique([locale, slug])
+}
+
+model Post {
+  id          String             @id @default(cuid())
+  status      ContentStatus      @default(DRAFT)
+  authorId    String
+  translations PostTranslation[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model PostTranslation {
+  id          String   @id @default(cuid())
+  postId      String
+  locale      Locale
+  title       String
+  slug        String
+  excerpt     String?
+  body        Json
+  seoTitle    String?
+  seoDescription String?
+  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([postId, locale])
+  @@unique([locale, slug])
+}
