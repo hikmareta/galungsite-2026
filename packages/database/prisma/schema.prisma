@@ -6,11 +6,6 @@ datasource db {
   provider = "postgresql"
 }
 
-enum UserRole {
-  ADMIN
-  EDITOR
-}
-
 enum ContentStatus {
   DRAFT
   IN_REVIEW
@@ -29,11 +24,97 @@ model User {
   name          String
   email         String   @unique
   passwordHash  String
-  role          UserRole @default(EDITOR)
   isActive      Boolean  @default(true)
-  authoredPosts Post[]
+  roles         UserRole[]
+  sessions      Session[]
+  authoredPosts Post[] @relation("PostAuthor")
+  auditLogs     AuditLog[]
+  revisions     ContentRevision[]
+  uploadedMedia Media[] @relation("MediaUploader")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  users       UserRole[]
+  permissions RolePermission[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  description String?
+  roles       RolePermission[]
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model LoginAttempt {
+  key         String   @id
+  attempts    Int      @default(0)
+  windowStart DateTime
+  blockedUntil DateTime?
+  updatedAt   DateTime @updatedAt
+}
+
+enum AuditAction {
+  LOGIN
+  LOGOUT
+  CREATE
+  UPDATE
+  DELETE
+  PUBLISH
+  USER_CHANGE
+  CONFIG_CHANGE
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  action     AuditAction
+  entityType String
+  entityId   String?
+  userId     String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt  DateTime    @default(now())
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
 }
 
 model Page {
@@ -68,8 +149,10 @@ model Post {
   id           String             @id @default(cuid())
   status       ContentStatus      @default(DRAFT)
   authorId     String
-  author       User               @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  author       User               @relation("PostAuthor", fields: [authorId], references: [id], onDelete: Restrict)
   translations PostTranslation[]
+  categories   PostCategory[]
+  tags         PostTag[]
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
 
@@ -94,4 +177,103 @@ model PostTranslation {
   @@unique([postId, locale])
   @@unique([locale, slug])
   @@index([locale])
+}
+
+model Media {
+  id               String   @id @default(cuid())
+  bucket           String
+  storageKey       String   @unique
+  filename         String
+  originalFilename String
+  url              String?
+  mimeType         String
+  size             Int
+  checksum         String
+  altText          String?
+  uploadedBy       String?
+  deletedAt        DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  uploader         User?    @relation("MediaUploader", fields: [uploadedBy], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([bucket, deletedAt])
+  @@index([uploadedBy])
+}
+
+model Category {
+  id          String         @id @default(cuid())
+  name        String
+  slug        String         @unique
+  description String?
+  posts       PostCategory[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model Tag {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  posts     PostTag[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model PostCategory {
+  postId     String
+  categoryId String
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  @@id([postId, categoryId])
+}
+
+model PostTag {
+  postId String
+  tagId  String
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([postId, tagId])
+}
+
+model ContentRevision {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  version    Int
+  snapshot   Json
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+  @@unique([entityType, entityId, version])
+  @@index([entityType, entityId])
+}
+
+model Menu {
+  id        String     @id @default(cuid())
+  key       String     @unique
+  name      String
+  items     MenuItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model MenuItem {
+  id        String    @id @default(cuid())
+  menuId    String
+  parentId  String?
+  label     String
+  href      String
+  sortOrder Int       @default(0)
+  menu      Menu      @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parent    MenuItem? @relation("MenuTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  MenuItem[] @relation("MenuTree")
+  @@index([menuId, sortOrder])
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
 }

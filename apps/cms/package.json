@@ -13,9 +13,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@galung/auth": "workspace:*",
     "@galung/config": "workspace:*",
-    "@galung/ui": "workspace:*",
+    "@galung/database": "workspace:*",
     "@galung/types": "workspace:*",
+    "@galung/ui": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

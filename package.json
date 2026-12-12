@@ -23,7 +23,8 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "@prisma/engines",
-      "prisma"
+      "prisma",
+      "argon2"
     ]
   }
 }

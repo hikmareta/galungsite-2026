@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "exports": {
-    ".": "./src/client.ts"
+    ".": "./src/client.ts",
+    "./supabase": "./src/supabase.ts"
   },
   "scripts": {
     "db:validate": "prisma validate",
@@ -11,13 +12,19 @@
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
+    "db:seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
-    "prisma": "7.10.1"
+    "prisma": "7.10.1",
+    "tsx": "^4.19.2"
   },
   "dependencies": {
-    "@prisma/client": "7.10.1"
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "argon2": "^0.44.0",
+    "pg": "^8.16.0"
   }
 }

@@ -9,6 +9,11 @@
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@galung/database": "workspace:*",
+    "argon2": "^0.44.0",
+    "next": "16.5.1"
+  },
   "devDependencies": {
     "typescript": "^5.8.0"
   }

@@ -22,10 +22,10 @@ PostgreSQL 19.0 juga terpasang pada port `5432`, tetapi tidak digunakan oleh Gal
 
 ## Repository
 
-Lokasi lokal:
+Lokasi lokal contoh:
 
 ```text
-D:\Project\galung-website
+D:\Projects\galung-site\galungsite-2026
 ```
 
 Repository:
@@ -39,7 +39,7 @@ https://github.com/hikmareta/galungsite-2026.git
 Buka PowerShell, lalu jalankan:
 
 ```powershell
-Set-Location D:\Project\galung-website
+Set-Location D:\Projects\galung-site\galungsite-2026
 code .
 ```
 

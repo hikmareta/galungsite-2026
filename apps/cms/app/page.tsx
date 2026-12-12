@@ -1,99 +1,63 @@
-const modules = [
-  ["Pages", "Kelola halaman dan susunan section"],
-  ["Menus", "Atur navigasi dan submenu"],
-  ["Articles", "Berita, artikel, kategori, dan tag"],
-  ["Media Library", "Gambar, video, dan dokumen"],
-  ["Translations", "Konten Bahasa Indonesia dan Inggris"],
-  ["Settings", "SEO, identitas, dan konfigurasi website"],
-];
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { db } from "@galung/database";
+import { getSessionUser } from "@galung/auth";
+import { CmsShell } from "./components/cms-shell";
 
-export default function DashboardPage() {
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage() {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+
+  const [pages, articles, publishedPages, publishedArticles, draftPages, draftArticles, media, activity, recentPosts] =
+    await Promise.all([
+      db.page.count(),
+      db.post.count(),
+      db.page.count({ where: { status: "PUBLISHED" } }),
+      db.post.count({ where: { status: "PUBLISHED" } }),
+      db.page.count({ where: { status: "DRAFT" } }),
+      db.post.count({ where: { status: "DRAFT" } }),
+      db.media.count(),
+      db.auditLog.findMany({ take: 6, orderBy: { createdAt: "desc" }, include: { user: true } }),
+      db.post.findMany({ take: 5, orderBy: { updatedAt: "desc" }, include: { translations: true } }),
+    ]);
+
   return (
-    <main style={{ minHeight: "100vh", display: "grid", gridTemplateColumns: "250px 1fr" }}>
-      <aside style={{ background: "#173d52", color: "white", padding: 28 }}>
-        <div style={{ fontSize: 23, fontWeight: 800, letterSpacing: 2 }}>GALUNG</div>
-        <p style={{ color: "#b8d0d9", fontSize: 12, letterSpacing: 1 }}>CONTENT MANAGEMENT</p>
-        <hr style={{ borderColor: "#426174", margin: "28px 0" }} />
+    <CmsShell user={user} title="Dashboard" breadcrumb="Overview">
+      <div className="welcome-row">
+        <div>
+          <p className="eyebrow">OVERVIEW</p>
+          <h1>Selamat datang, {user.name.split(" ")[0]}</h1>
+          <p className="muted">Pantau konten dan aktivitas Galung dari satu tempat.</p>
+        </div>
+        <Link className="button button-primary" href="/users">Kelola pengguna</Link>
+      </div>
+      <section className="metric-grid" aria-label="Ringkasan konten">
         {[
-          "Overview",
-          "Pages",
-          "Menus",
-          "Articles",
-          "Media Library",
-          "Translations",
-          "Users",
-          "Settings",
-        ].map((item) => (
-          <div key={item} style={{ padding: "12px 8px", borderRadius: 8 }}>
-            {item}
-          </div>
+          ["Halaman", pages, `${publishedPages} published`],
+          ["Artikel", articles, `${publishedArticles} published`],
+          ["Draft", draftPages + draftArticles, "Halaman dan artikel"],
+          ["Media", media, "File tersimpan"],
+        ].map(([label, value, hint]) => (
+          <article className="metric-card" key={label as string}>
+            <span className="metric-icon">{label === "Media" ? "◈" : label === "Draft" ? "✎" : "▦"}</span>
+            <p>{label}</p><strong>{value}</strong><small>{hint}</small>
+          </article>
         ))}
-      </aside>
-      <section style={{ padding: "40px clamp(20px, 5vw, 64px)" }}>
-        <p style={{ color: "#168b78", fontWeight: 700, letterSpacing: 1 }}>ADMINISTRATION</p>
-        <h1 style={{ fontSize: 36, marginBottom: 8 }}>Dashboard</h1>
-        <p style={{ color: "#627681" }}>
-          Selamat datang di pusat pengelolaan konten Galung. {appConfig.cmsUrl}
-        </p>
-        <Button aria-label="Status CMS">CMS lokal</Button>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-            gap: 16,
-            margin: "32px 0",
-          }}
-        >
-          {[
-            ["Pages", "0"],
-            ["Articles", "0"],
-            ["Published", "0"],
-            ["Drafts", "0"],
-          ].map(([label, value]) => (
-            <article
-              key={label}
-              style={{
-                background: "white",
-                padding: 22,
-                borderRadius: 14,
-                border: "1px solid #e3e9ec",
-              }}
-            >
-              <div style={{ color: "#627681", fontSize: 14 }}>{label}</div>
-              <div style={{ fontSize: 32, fontWeight: 700, marginTop: 8 }}>{value}</div>
-            </article>
-          ))}
-        </div>
-        <h2>Content modules</h2>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: 16,
-          }}
-        >
-          {modules.map(([title, description]) => (
-            <article
-              key={title}
-              style={{
-                background: "white",
-                padding: 22,
-                borderRadius: 14,
-                border: "1px solid #e3e9ec",
-              }}
-            >
-              <h3 style={{ marginTop: 0 }}>{title}</h3>
-              <p style={{ color: "#627681", lineHeight: 1.6 }}>{description}</p>
-            </article>
-          ))}
-        </div>
-        <p style={{ marginTop: 32, color: "#8a989f", fontSize: 13 }}>
-          Starter UI only — authentication, database, and content operations will be added in the
-          next implementation phase.
-        </p>
       </section>
-    </main>
+      <div className="dashboard-columns">
+        <section className="panel">
+          <div className="panel-heading"><div><p className="eyebrow">CONTENT</p><h2>Terakhir diperbarui</h2></div><Link href="/articles">Lihat semua</Link></div>
+          {recentPosts.length ? recentPosts.map((post) => (
+            <div className="list-row" key={post.id}><span className={`status-dot status-${post.status.toLowerCase()}`} /><div><strong>{post.translations[0]?.title ?? "Artikel tanpa judul"}</strong><small>Diperbarui {post.updatedAt.toLocaleDateString("id-ID")}</small></div><span className="badge">{post.status}</span></div>
+          )) : <div className="empty-state"><span>✦</span><p>Belum ada artikel.</p><small>Artikel baru akan muncul di sini.</small></div>}
+        </section>
+        <section className="panel">
+          <div className="panel-heading"><div><p className="eyebrow">ACTIVITY</p><h2>Aktivitas terakhir</h2></div><Link href="/activity-logs">Log aktivitas</Link></div>
+          {activity.length ? activity.map((item) => <div className="activity-row" key={item.id}><span className="avatar">{(item.user?.name ?? "?")[0]}</span><div><strong>{item.action}</strong><small>{item.user?.name ?? "System"} · {item.createdAt.toLocaleString("id-ID")}</small></div></div>) : <div className="empty-state"><span>◷</span><p>Belum ada aktivitas.</p></div>}
+        </section>
+      </div>
+    </CmsShell>
   );
 }
-import { appConfig } from "@galung/config";
-import { Button } from "@galung/ui";

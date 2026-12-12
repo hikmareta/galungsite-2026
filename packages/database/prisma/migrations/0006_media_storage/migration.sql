@@ -1,0 +1,14 @@
+ALTER TABLE "Media" ADD COLUMN "bucket" TEXT NOT NULL DEFAULT 'public-media';
+ALTER TABLE "Media" ADD COLUMN "storageKey" TEXT;
+ALTER TABLE "Media" ADD COLUMN "originalFilename" TEXT;
+ALTER TABLE "Media" ADD COLUMN "checksum" TEXT;
+ALTER TABLE "Media" ADD COLUMN "uploadedBy" TEXT;
+ALTER TABLE "Media" ADD COLUMN "deletedAt" TIMESTAMP(3);
+UPDATE "Media" SET "storageKey" = "filename", "originalFilename" = "filename", "checksum" = md5("url");
+ALTER TABLE "Media" ALTER COLUMN "storageKey" SET NOT NULL;
+ALTER TABLE "Media" ALTER COLUMN "originalFilename" SET NOT NULL;
+ALTER TABLE "Media" ALTER COLUMN "checksum" SET NOT NULL;
+ALTER TABLE "Media" ADD CONSTRAINT "Media_storageKey_key" UNIQUE ("storageKey");
+ALTER TABLE "Media" ADD CONSTRAINT "Media_uploadedBy_fkey" FOREIGN KEY ("uploadedBy") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+CREATE INDEX "Media_bucket_deletedAt_idx" ON "Media"("bucket","deletedAt");
+CREATE INDEX "Media_uploadedBy_idx" ON "Media"("uploadedBy");
