@@ -6,7 +6,11 @@ import { SiteFrame } from "../../../site-frame";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; slug: string }> };
 async function getArticle(locale: "id" | "en", slug: string) {
-  return db.postTranslation.findFirst({ where: { slug, locale, post: { status: "PUBLISHED" } }, include: { post: true } });
+  try {
+    return await db.postTranslation.findFirst({ where: { slug, locale, post: { status: "PUBLISHED" } }, include: { post: true } });
+  } catch {
+    return null;
+  }
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;

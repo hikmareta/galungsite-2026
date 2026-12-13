@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@galung/database";
 
 type MenuEntry = { id: string; parentId: string | null; label: string; href: string; sortOrder: number };
+type SiteMenu = { key: string; items: MenuEntry[] };
 function nestedItems(items: MenuEntry[], parentId: string | null = null): React.ReactNode {
   const children = items.filter((item) => item.parentId === parentId).sort((a, b) => a.sortOrder - b.sortOrder);
   if (!children.length) return null;
@@ -9,10 +10,18 @@ function nestedItems(items: MenuEntry[], parentId: string | null = null): React.
 }
 
 export async function SiteFrame({ children, locale }: { children: React.ReactNode; locale: "id" | "en" }) {
-  const [menus, englishHome] = await Promise.all([
-    db.menu.findMany({ where: { key: { in: ["main", "footer"] } }, include: { items: { where: { locale }, orderBy: { sortOrder: "asc" } } } }),
-    db.pageTranslation.findFirst({ where: { locale: "en", page: { key: "home", status: "PUBLISHED" } }, select: { slug: true } }),
-  ]);
+  let menus: SiteMenu[] = [];
+  let englishHome: { slug: string } | null = null;
+  try {
+    const [menuRows, homeTranslation] = await Promise.all([
+      db.menu.findMany({ where: { key: { in: ["main", "footer"] } }, include: { items: { where: { locale }, orderBy: { sortOrder: "asc" } } } }),
+      db.pageTranslation.findFirst({ where: { locale: "en", page: { key: "home", status: "PUBLISHED" } }, select: { slug: true } }),
+    ]);
+    menus = menuRows;
+    englishHome = homeTranslation;
+  } catch {
+    console.error("[Galung web] Navigation lookup failed; rendering page without database navigation.");
+  }
   const main = menus.find((menu) => menu.key === "main");
   const footer = menus.find((menu) => menu.key === "footer");
   return <div className="site-frame">

@@ -11,8 +11,12 @@ async function getPage(params: Props["params"]) {
   const { locale, slug } = await params;
   if (locale !== "id" && locale !== "en") return null;
   const validLocale: "id" | "en" = locale;
-  const translation = await db.pageTranslation.findFirst({ where: { locale: validLocale, slug, page: { status: "PUBLISHED" } }, include: { page: true } });
-  return translation ? { translation, locale: validLocale } : null;
+  try {
+    const translation = await db.pageTranslation.findFirst({ where: { locale: validLocale, slug, page: { status: "PUBLISHED" } }, include: { page: true } });
+    return translation ? { translation, locale: validLocale } : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
