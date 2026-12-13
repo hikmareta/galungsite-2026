@@ -1,6 +1,8 @@
 # Environment variables
 
 `NEXT_PUBLIC_WEB_URL` dan `NEXT_PUBLIC_CMS_URL` digunakan untuk URL aplikasi.
+`NEXT_PUBLIC_CONTACT_EMAIL` mengisi tautan email kontak pada halaman pengumuman;
+atur nilainya di environment kedua aplikasi web dan CMS agar tombol kontak aktif.
 `DATABASE_URL` adalah server-only dan berisi connection string PostgreSQL.
 
 Session authentication menggunakan cookie server-side dan tidak memerlukan secret

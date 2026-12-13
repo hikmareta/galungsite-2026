@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function TaxonomyPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
-  if (!hasPermission(user, "content.read")) redirect("/");
+  if (!hasPermission(user, "content.read")) redirect("/dashboard");
   const [categories, tags] = await Promise.all([
     db.category.findMany({ orderBy: { name: "asc" } }),
     db.tag.findMany({ orderBy: { name: "asc" } }),

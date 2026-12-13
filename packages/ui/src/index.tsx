@@ -1,5 +1,7 @@
 import type { ButtonHTMLAttributes, PropsWithChildren } from "react";
 
+export { AnnouncementPage } from "./announcement-page";
+
 export function Button({
   children,
   ...props

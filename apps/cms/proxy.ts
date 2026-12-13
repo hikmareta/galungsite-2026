@@ -3,9 +3,10 @@ import type { NextRequest } from "next/server";
 import { randomBytes } from "node:crypto";
 export function proxy(request: NextRequest) {
   const nonce = randomBytes(16).toString("base64");
+  const developmentScriptPolicy = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${developmentScriptPolicy}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
@@ -19,13 +20,17 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
-  if ((request.nextUrl.pathname === "/" || request.nextUrl.pathname.startsWith("/users")) && !request.cookies.has("galung_session")) {
+  const isProtectedRoute =
+    request.nextUrl.pathname === "/dashboard" ||
+    request.nextUrl.pathname.startsWith("/dashboard/") ||
+    request.nextUrl.pathname.startsWith("/users");
+  if (isProtectedRoute && !request.cookies.has("galung_session")) {
     const response = NextResponse.redirect(new URL("/login", request.url));
     response.headers.set("Content-Security-Policy", csp);
     return response;
   }
   if (request.nextUrl.pathname === "/login" && request.cookies.has("galung_session")) {
-    const response = NextResponse.redirect(new URL("/", request.url));
+    const response = NextResponse.redirect(new URL("/dashboard", request.url));
     response.headers.set("Content-Security-Policy", csp);
     return response;
   }
