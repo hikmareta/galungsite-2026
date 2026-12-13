@@ -1,4 +1,4 @@
 {
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
-  "buildCommand": "cd ../.. && pnpm --filter @galung/cms build"
+  "buildCommand": "cd ../.. && DATABASE_URL=postgresql://ci:ci@localhost:5432/galung pnpm --filter @galung/database db:generate && pnpm --filter @galung/cms build"
 }
