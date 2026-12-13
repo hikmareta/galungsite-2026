@@ -1,9 +1,36 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { randomBytes } from "node:crypto";
 export function proxy(request: NextRequest) {
-  const protectedPath = request.nextUrl.pathname === "/" || request.nextUrl.pathname.startsWith("/users");
-  if (protectedPath && !request.cookies.has("galung_session")) return NextResponse.redirect(new URL("/login", request.url));
-  if (request.nextUrl.pathname === "/login" && request.cookies.has("galung_session")) return NextResponse.redirect(new URL("/", request.url));
-  return NextResponse.next();
+  const nonce = randomBytes(16).toString("base64");
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    "connect-src 'self' https:",
+    "media-src 'self' blob: https:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+  if ((request.nextUrl.pathname === "/" || request.nextUrl.pathname.startsWith("/users")) && !request.cookies.has("galung_session")) {
+    const response = NextResponse.redirect(new URL("/login", request.url));
+    response.headers.set("Content-Security-Policy", csp);
+    return response;
+  }
+  if (request.nextUrl.pathname === "/login" && request.cookies.has("galung_session")) {
+    const response = NextResponse.redirect(new URL("/", request.url));
+    response.headers.set("Content-Security-Policy", csp);
+    return response;
+  }
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
 }
-export const config = { matcher: ["/", "/login", "/users/:path*"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };

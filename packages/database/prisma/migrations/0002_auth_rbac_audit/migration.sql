@@ -9,10 +9,10 @@ CREATE TABLE "Role" (
 );
 CREATE UNIQUE INDEX "Role_name_key" ON "Role"("name");
 
-INSERT INTO "Role" ("id", "name", "description")
+INSERT INTO "Role" ("id", "name", "description", "updatedAt")
 VALUES
-  ('legacy-role-admin', 'ADMIN', 'Migrated from the legacy user role'),
-  ('legacy-role-editor', 'EDITOR', 'Migrated from the legacy user role')
+  ('legacy-role-admin', 'ADMIN', 'Migrated from the legacy user role', CURRENT_TIMESTAMP),
+  ('legacy-role-editor', 'EDITOR', 'Migrated from the legacy user role', CURRENT_TIMESTAMP)
 ON CONFLICT ("name") DO NOTHING;
 
 CREATE TABLE "Permission" (
@@ -22,6 +22,10 @@ CREATE TABLE "Permission" (
   CONSTRAINT "Permission_pkey" PRIMARY KEY ("id")
 );
 CREATE UNIQUE INDEX "Permission_key_key" ON "Permission"("key");
+
+-- The initial schema used this name for an enum. Rename it before creating the
+-- relational join table with the same name.
+ALTER TYPE "UserRole" RENAME TO "LegacyUserRole";
 
 CREATE TABLE "UserRole" (
   "userId" TEXT NOT NULL,
@@ -34,12 +38,12 @@ ALTER TABLE "UserRole" ADD CONSTRAINT "UserRole_roleId_fkey" FOREIGN KEY ("roleI
 
 INSERT INTO "UserRole" ("userId", "roleId")
 SELECT "id",
-       CASE WHEN "role" = 'ADMIN'::"UserRole" THEN 'legacy-role-admin' ELSE 'legacy-role-editor' END
+       CASE WHEN "role" = 'ADMIN'::"LegacyUserRole" THEN 'legacy-role-admin' ELSE 'legacy-role-editor' END
 FROM "User"
 ON CONFLICT DO NOTHING;
 
 ALTER TABLE "User" DROP COLUMN "role";
-DROP TYPE "UserRole";
+DROP TYPE "LegacyUserRole";
 
 CREATE TABLE "RolePermission" (
   "roleId" TEXT NOT NULL,

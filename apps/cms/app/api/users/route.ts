@@ -4,18 +4,20 @@ import { getSessionUser, hasPermission, hashPassword, writeAuditLog } from "@gal
 
 async function admin() {
   const user = await getSessionUser();
-  return user && hasPermission(user, "users.manage") ? user : null;
+  return user;
 }
 function validPassword(password: unknown) { return typeof password === "string" && password.length >= 12 && password.length <= 256; }
 export async function GET() {
   const actor = await admin();
-  if (!actor) return NextResponse.json({ error: "Tidak diizinkan." }, { status: 403 });
+  if (!actor) return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+  if (!hasPermission(actor, "users.manage")) return NextResponse.json({ error: "Tidak memiliki izin mengelola pengguna." }, { status: 403 });
   const users = await db.user.findMany({ orderBy: { createdAt: "desc" }, select: { id: true, name: true, email: true, isActive: true, createdAt: true, updatedAt: true, roles: { include: { role: { include: { permissions: { include: { permission: true } } } } } } } });
   return NextResponse.json({ users: users.map(({ roles, ...user }) => ({ ...user, roles: roles.map(({ role }) => ({ id: role.id, name: role.name, permissions: role.permissions.map(({ permission }) => permission.key) })) })) });
 }
 export async function POST(request: Request) {
   const actor = await admin();
-  if (!actor) return NextResponse.json({ error: "Tidak diizinkan." }, { status: 403 });
+  if (!actor) return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+  if (!hasPermission(actor, "users.manage")) return NextResponse.json({ error: "Tidak memiliki izin mengelola pengguna." }, { status: 403 });
   const body = await request.json().catch(() => null);
   if (!body || typeof body.name !== "string" || body.name.trim().length < 2 || typeof body.email !== "string" || !validPassword(body.password) || !Array.isArray(body.roleIds) || body.roleIds.length === 0) return NextResponse.json({ error: "Nama, email, password minimal 12 karakter, dan role wajib diisi." }, { status: 400 });
   const email = body.email.toLowerCase().trim();

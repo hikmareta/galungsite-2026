@@ -31,7 +31,7 @@ export default async function DashboardPage() {
           <h1>Selamat datang, {user.name.split(" ")[0]}</h1>
           <p className="muted">Pantau konten dan aktivitas Galung dari satu tempat.</p>
         </div>
-        <Link className="button button-primary" href="/users">Kelola pengguna</Link>
+        {user.permissions.includes("users.manage") || user.roles.includes("ADMIN") ? <Link className="button button-primary" href="/users">Kelola pengguna</Link> : null}
       </div>
       <section className="metric-grid" aria-label="Ringkasan konten">
         {[
@@ -48,13 +48,13 @@ export default async function DashboardPage() {
       </section>
       <div className="dashboard-columns">
         <section className="panel">
-          <div className="panel-heading"><div><p className="eyebrow">CONTENT</p><h2>Terakhir diperbarui</h2></div><Link href="/articles">Lihat semua</Link></div>
+          <div className="panel-heading"><div><p className="eyebrow">CONTENT</p><h2>Artikel terakhir diperbarui</h2></div></div>
           {recentPosts.length ? recentPosts.map((post) => (
             <div className="list-row" key={post.id}><span className={`status-dot status-${post.status.toLowerCase()}`} /><div><strong>{post.translations[0]?.title ?? "Artikel tanpa judul"}</strong><small>Diperbarui {post.updatedAt.toLocaleDateString("id-ID")}</small></div><span className="badge">{post.status}</span></div>
           )) : <div className="empty-state"><span>✦</span><p>Belum ada artikel.</p><small>Artikel baru akan muncul di sini.</small></div>}
         </section>
         <section className="panel">
-          <div className="panel-heading"><div><p className="eyebrow">ACTIVITY</p><h2>Aktivitas terakhir</h2></div><Link href="/activity-logs">Log aktivitas</Link></div>
+          <div className="panel-heading"><div><p className="eyebrow">ACTIVITY</p><h2>Aktivitas terakhir</h2></div>{(user.roles.includes("ADMIN") || user.permissions.includes("audit.read")) && <Link href="/activity-logs">Log aktivitas</Link>}</div>
           {activity.length ? activity.map((item) => <div className="activity-row" key={item.id}><span className="avatar">{(item.user?.name ?? "?")[0]}</span><div><strong>{item.action}</strong><small>{item.user?.name ?? "System"} · {item.createdAt.toLocaleString("id-ID")}</small></div></div>) : <div className="empty-state"><span>◷</span><p>Belum ada aktivitas.</p></div>}
         </section>
       </div>
