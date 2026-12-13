@@ -121,6 +121,7 @@ model Page {
   id           String            @id @default(cuid())
   key          String            @unique
   status       ContentStatus     @default(DRAFT)
+  publishedAt  DateTime?
   translations PageTranslation[]
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
@@ -262,6 +263,7 @@ model MenuItem {
   id        String    @id @default(cuid())
   menuId    String
   parentId  String?
+  locale    Locale    @default(id)
   label     String
   href      String
   sortOrder Int       @default(0)

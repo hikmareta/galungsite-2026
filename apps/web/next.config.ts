@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  transpilePackages: ["@galung/ui"],
+  transpilePackages: ["@galung/ui", "@galung/types", "@galung/database"],
   async headers() {
     return [
       {

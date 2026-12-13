@@ -1,6 +1,8 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
+export type { Prisma } from "@prisma/client";
+
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 export const db =

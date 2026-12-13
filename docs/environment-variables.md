@@ -6,7 +6,8 @@ atur nilainya di environment kedua aplikasi web dan CMS agar tombol kontak aktif
 `DATABASE_URL` adalah server-only dan berisi connection string PostgreSQL.
 
 Session authentication menggunakan cookie server-side dan tidak memerlukan secret
-tambahan pada fase ini. `DATABASE_URL` wajib tersedia untuk route CMS dan Prisma CLI.
+tambahan pada fase ini. `DATABASE_URL` wajib tersedia untuk server CMS, website
+publik, dan Prisma CLI.
 
 `DATABASE_URL` tidak boleh digunakan dalam Client Component atau diberi prefix
 `NEXT_PUBLIC_`. Secret autentikasi, object storage, webhook, dan preview token

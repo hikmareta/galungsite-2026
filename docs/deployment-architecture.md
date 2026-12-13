@@ -11,7 +11,9 @@ Setiap aplikasi memiliki `vercel.json` yang berpindah ke root workspace sebelum
 menjalankan install dan build. Pastikan Root Directory disetel sesuai tabel;
 pengaturan ini diperlukan agar Vercel menemukan `next` pada `package.json`
 aplikasi. Environment variable diset per project di Vercel;
-`DATABASE_URL` hanya tersedia di CMS dan server side yang memerlukannya.
+`DATABASE_URL` tersedia pada kedua project dan hanya dipakai pada server side.
+Website memerlukan PostgreSQL untuk membaca halaman, navigation, dan artikel yang
+dipublikasikan. CMS menggunakan database yang sama untuk pengelolaan konten.
 
 Atur Node.js Version project Vercel ke `22.x` atau lebih baru. Prisma 7
 memerlukan Node.js minimal `20.19.0` dan package aplikasi juga menetapkan

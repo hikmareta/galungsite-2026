@@ -6,7 +6,7 @@ const root = resolve(__dirname, "../../..");
 
 describe("platform safeguards", () => {
   it("keeps all committed migrations present", () => {
-    for (const name of ["0001_init", "0002_auth_rbac_audit", "0003_media", "0004_login_attempts", "0005_content_platform", "0006_media_storage"]) {
+    for (const name of ["0001_init", "0002_auth_rbac_audit", "0003_media", "0004_login_attempts", "0005_content_platform", "0006_media_storage", "0007_page_builder_navigation"]) {
       expect(existsSync(resolve(root, "packages/database/prisma/migrations", name, "migration.sql"))).toBe(true);
     }
   });

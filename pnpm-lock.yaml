@@ -78,6 +78,9 @@ importers:
       '@galung/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@galung/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@galung/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -181,6 +184,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@galung/types':
+        specifier: workspace:*
+        version: link:../types
       next:
         specifier: '>=16'
         version: 16.5.1(@babel/core@7.29.17)(@playwright/test@1.66.0)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

@@ -83,8 +83,10 @@ Buat dua Vercel Projects yang mengimpor repository yang sama:
 
 Untuk monorepo, pastikan konfigurasi install/build menggunakan workspace root dan filter package yang sesuai. Lakukan deployment preview terlebih dahulu sebelum menghubungkan domain production.
 
-## Status Fase 1
+## Page Builder dan navigasi
 
-Fondasi monorepo dan kedua aplikasi lokal tersedia. Fitur CMS seperti login,
-RBAC, API konten, Page Builder, media upload, workflow publikasi, dan webhook
-revalidation menjadi fase berikutnya.
+CMS menyediakan pengelolaan draft halaman, terjemahan Indonesia/Inggris,
+section builder terstruktur, preview berizin, publikasi, serta menu dengan
+submenu dan validasi tautan. Website membaca halaman, navigation, dan artikel
+terbit dari PostgreSQL. Tambahkan migration baru melalui proses deployment
+terkontrol sebelum menggunakan fitur ini pada database bersama.

@@ -21,7 +21,7 @@ async function main() {
   for (const key of permissions) {
     const permission = await db.permission.upsert({ where: { key }, update: {}, create: { key } });
     await db.rolePermission.upsert({ where: { roleId_permissionId: { roleId: admin.id, permissionId: permission.id } }, update: {}, create: { roleId: admin.id, permissionId: permission.id } });
-    if (["content.read", "content.create", "content.update", "content.publish"].includes(key)) {
+    if (["content.read", "content.create", "content.update", "content.delete", "content.publish", "navigation.manage"].includes(key)) {
       await db.rolePermission.upsert({
         where: { roleId_permissionId: { roleId: editor.id, permissionId: permission.id } },
         update: {},

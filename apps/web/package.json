@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@galung/config": "workspace:*",
+    "@galung/database": "workspace:*",
     "@galung/types": "workspace:*",
     "@galung/ui": "workspace:*",
     "next": "16.5.1",
