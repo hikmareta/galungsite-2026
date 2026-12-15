@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { PageSections } from "@galung/ui";
 import { SiteFrame } from "./site-frame";
 import { getPublishedArticles, getPublishedHomePage } from "./public-content";
@@ -11,6 +12,16 @@ export async function homeMetadata(locale: "id" | "en"): Promise<Metadata> {
       getPublishedHomePage(locale),
       getPublishedHomePage(locale === "id" ? "en" : "id"),
     ]);
+    if (!home && locale === "en") {
+      return localizedMetadata({
+        locale,
+        title: "Page not found | Galung",
+        description: "This page is not available in English yet.",
+        path: "/",
+        alternates: { id: "/" },
+        noIndex: true,
+      });
+    }
     const pair = pairedHome?.isPublished
       ? { [locale === "id" ? "en" : "id"]: localizedPath(locale === "id" ? "en" : "id") }
       : undefined;
@@ -42,12 +53,16 @@ export async function homeMetadata(locale: "id" | "en"): Promise<Metadata> {
 
 export async function HomePage({ locale }: { locale: "id" | "en" }) {
   let sections: unknown[] = [];
+  let lookupFailed = false;
+  let page: Awaited<ReturnType<typeof getPublishedHomePage>> = null;
   try {
-    const page = await getPublishedHomePage(locale);
+    page = await getPublishedHomePage(locale);
     if (Array.isArray(page?.sections)) sections = page.sections;
   } catch {
+    lookupFailed = true;
     console.error("[Galung web] Published home lookup failed.");
   }
+  if (locale === "en" && !page && !lookupFailed) notFound();
   const articles = await getPublishedArticles(locale);
   return (
     <SiteFrame locale={locale} currentPath={localizedPath(locale)}>
