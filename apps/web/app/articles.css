@@ -1,0 +1,140 @@
+.article-index {
+  max-width: 1120px;
+  margin: auto;
+}
+.article-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 24px 0 30px;
+}
+.article-filters a,
+.tag-chip,
+.article-card-taxonomy a {
+  display: inline-flex;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: #eef7f4;
+  color: #14745f;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+.article-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 18px;
+}
+.article-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e4ebee;
+  border-radius: 13px;
+  background: #fff;
+}
+.article-card h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.article-card h2 a {
+  text-decoration: none;
+}
+.article-card p {
+  color: #536a72;
+  line-height: 1.65;
+}
+.article-card-taxonomy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.article-card-taxonomy a {
+  font-size: 10px;
+  padding: 5px 8px;
+}
+.article-featured {
+  margin: 26px 0;
+}
+.article-featured img {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.article-featured figcaption {
+  padding-top: 8px;
+  color: #71838d;
+  font-size: 13px;
+}
+.rich-rendered {
+  font-size: 17px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.rich-rendered h2 {
+  margin-top: 2em;
+}
+.rich-rendered blockquote {
+  margin: 1.4em 0;
+  padding: 8px 20px;
+  border-left: 4px solid #20a68a;
+  color: #536a72;
+  font:
+    italic 22px/1.5 Georgia,
+    serif;
+}
+.rich-rendered img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.rich-rendered figure {
+  margin: 1.8em 0;
+}
+.rich-rendered figcaption {
+  padding-top: 7px;
+  color: #71838d;
+  font-size: 13px;
+}
+.article-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid #e4ebee;
+  color: #71838d;
+  font-size: 13px;
+}
+.article-byline div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.related-articles {
+  display: grid;
+  gap: 11px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid #e4ebee;
+}
+.related-articles a {
+  color: #14745f;
+  font-weight: 700;
+}
+.empty-state {
+  color: #71838d;
+}
+@media (max-width: 600px) {
+  .article-card {
+    padding: 18px;
+  }
+  .rich-rendered {
+    font-size: 16px;
+  }
+}

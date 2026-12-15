@@ -19,20 +19,27 @@ enum Locale {
   en
 }
 
+enum ContactStatus {
+  NEW
+  IN_PROGRESS
+  CLOSED
+}
+
 model User {
-  id            String   @id @default(cuid())
-  name          String
-  email         String   @unique
-  passwordHash  String
-  isActive      Boolean  @default(true)
-  roles         UserRole[]
-  sessions      Session[]
-  authoredPosts Post[] @relation("PostAuthor")
-  auditLogs     AuditLog[]
-  revisions     ContentRevision[]
-  uploadedMedia Media[] @relation("MediaUploader")
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id              String              @id @default(cuid())
+  name            String
+  email           String              @unique
+  passwordHash    String
+  isActive        Boolean             @default(true)
+  roles           UserRole[]
+  sessions        Session[]
+  authoredPosts   Post[]              @relation("PostAuthor")
+  auditLogs       AuditLog[]
+  revisions       ContentRevision[]
+  uploadedMedia   Media[]             @relation("MediaUploader")
+  managedContacts ContactSubmission[] @relation("ContactManager")
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
 }
 
 model Role {
@@ -55,8 +62,9 @@ model Permission {
 model UserRole {
   userId String
   roleId String
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
   @@id([userId, roleId])
   @@index([roleId])
 }
@@ -66,6 +74,7 @@ model RolePermission {
   permissionId String
   role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
   permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
   @@id([roleId, permissionId])
   @@index([permissionId])
 }
@@ -77,16 +86,17 @@ model Session {
   expiresAt DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+
   @@index([userId])
   @@index([expiresAt])
 }
 
 model LoginAttempt {
-  key         String   @id
-  attempts    Int      @default(0)
-  windowStart DateTime
+  key          String    @id
+  attempts     Int       @default(0)
+  windowStart  DateTime
   blockedUntil DateTime?
-  updatedAt   DateTime @updatedAt
+  updatedAt    DateTime  @updatedAt
 }
 
 enum AuditAction {
@@ -111,6 +121,7 @@ model AuditLog {
   userAgent  String?
   user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt  DateTime    @default(now())
+
   @@index([action])
   @@index([entityType, entityId])
   @@index([userId])
@@ -147,18 +158,24 @@ model PageTranslation {
 }
 
 model Post {
-  id           String             @id @default(cuid())
-  status       ContentStatus      @default(DRAFT)
-  authorId     String
-  author       User               @relation("PostAuthor", fields: [authorId], references: [id], onDelete: Restrict)
-  translations PostTranslation[]
-  categories   PostCategory[]
-  tags         PostTag[]
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  id              String            @id @default(cuid())
+  status          ContentStatus     @default(DRAFT)
+  publishedAt     DateTime?
+  authorId        String
+  author          User              @relation("PostAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  featuredImageId String?
+  featuredImage   Media?            @relation("PostFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+  relatedTo       Post[]            @relation("RelatedPosts")
+  relatedFrom     Post[]            @relation("RelatedPosts")
+  translations    PostTranslation[]
+  categories      PostCategory[]
+  tags            PostTag[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
 
   @@index([status])
   @@index([authorId])
+  @@index([publishedAt])
 }
 
 model PostTranslation {
@@ -181,9 +198,9 @@ model PostTranslation {
 }
 
 model Media {
-  id               String   @id @default(cuid())
+  id               String             @id @default(cuid())
   bucket           String
-  storageKey       String   @unique
+  storageKey       String             @unique
   filename         String
   originalFilename String
   url              String?
@@ -191,15 +208,166 @@ model Media {
   size             Int
   checksum         String
   altText          String?
+  caption          String?
+  folderId         String?
+  folder           MediaFolder?       @relation(fields: [folderId], references: [id], onDelete: SetNull)
   uploadedBy       String?
   deletedAt        DateTime?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  uploader         User?    @relation("MediaUploader", fields: [uploadedBy], references: [id], onDelete: SetNull)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  uploader         User?              @relation("MediaUploader", fields: [uploadedBy], references: [id], onDelete: SetNull)
+  featuredPosts    Post[]             @relation("PostFeaturedImage")
+  featuredProducts Product[]          @relation("ProductFeaturedImage")
+  portfolioCovers  PortfolioProject[] @relation("PortfolioCoverImage")
+  portfolioItems   PortfolioImage[]
 
   @@index([createdAt])
   @@index([bucket, deletedAt])
   @@index([uploadedBy])
+  @@index([folderId])
+}
+
+model Product {
+  id              String               @id @default(cuid())
+  key             String               @unique
+  status          ContentStatus        @default(DRAFT)
+  featuredImageId String?
+  featuredImage   Media?               @relation("ProductFeaturedImage", fields: [featuredImageId], references: [id], onDelete: SetNull)
+  translations    ProductTranslation[]
+  releases        DownloadRelease[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([status])
+  @@index([featuredImageId])
+}
+
+model ProductTranslation {
+  id             String   @id @default(cuid())
+  productId      String
+  locale         Locale
+  title          String
+  slug           String
+  tagline        String?
+  description    String?
+  features       Json
+  howItWorks     Json
+  useCases       Json
+  seoTitle       String?
+  seoDescription String?
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([productId, locale])
+  @@unique([locale, slug])
+  @@index([locale])
+}
+
+model DownloadRelease {
+  id                 String    @id @default(cuid())
+  productId          String
+  locale             Locale    @default(id)
+  platform           String
+  version            String
+  downloadUrl        String
+  fileName           String?
+  sizeBytes          Int?
+  checksum           String?
+  systemRequirements Json
+  installationGuide  Json
+  faq                Json
+  releaseNotes       String?
+  isPublished        Boolean   @default(false)
+  releasedAt         DateTime?
+  product            Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([productId, platform, version, locale])
+  @@index([productId, locale, isPublished, releasedAt])
+}
+
+model PortfolioProject {
+  id           String                 @id @default(cuid())
+  status       ContentStatus          @default(DRAFT)
+  category     String?
+  year         Int?
+  coverImageId String?
+  coverImage   Media?                 @relation("PortfolioCoverImage", fields: [coverImageId], references: [id], onDelete: SetNull)
+  translations PortfolioTranslation[]
+  gallery      PortfolioImage[]
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  publishedAt  DateTime?
+
+  @@index([status, publishedAt])
+  @@index([category, year])
+  @@index([coverImageId])
+}
+
+model PortfolioTranslation {
+  id             String           @id @default(cuid())
+  projectId      String
+  locale         Locale
+  title          String
+  slug           String
+  excerpt        String?
+  description    String?
+  seoTitle       String?
+  seoDescription String?
+  project        PortfolioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@unique([projectId, locale])
+  @@unique([locale, slug])
+  @@index([locale])
+}
+
+model PortfolioImage {
+  projectId String
+  mediaId   String
+  sortOrder Int              @default(0)
+  altText   String?
+  caption   String?
+  project   PortfolioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media     Media            @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@id([projectId, mediaId])
+  @@index([mediaId])
+  @@index([projectId, sortOrder])
+}
+
+model ContactSubmission {
+  id          String        @id @default(cuid())
+  name        String
+  email       String
+  subject     String
+  message     String
+  consent     Boolean       @default(false)
+  status      ContactStatus @default(NEW)
+  managedById String?
+  managedBy   User?         @relation("ContactManager", fields: [managedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+model MediaFolder {
+  id        String        @id @default(cuid())
+  name      String
+  parentId  String?
+  parent    MediaFolder?  @relation("MediaFolderTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  MediaFolder[] @relation("MediaFolderTree")
+  media     Media[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@unique([parentId, name])
+  @@index([parentId])
 }
 
 model Category {
@@ -226,14 +394,16 @@ model PostCategory {
   categoryId String
   post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
   @@id([postId, categoryId])
 }
 
 model PostTag {
   postId String
   tagId  String
-  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
-  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
   @@id([postId, tagId])
 }
 
@@ -246,6 +416,7 @@ model ContentRevision {
   authorId   String?
   author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
   createdAt  DateTime @default(now())
+
   @@unique([entityType, entityId, version])
   @@index([entityType, entityId])
 }
@@ -260,16 +431,17 @@ model Menu {
 }
 
 model MenuItem {
-  id        String    @id @default(cuid())
+  id        String     @id @default(cuid())
   menuId    String
   parentId  String?
-  locale    Locale    @default(id)
+  locale    Locale     @default(id)
   label     String
   href      String
-  sortOrder Int       @default(0)
-  menu      Menu      @relation(fields: [menuId], references: [id], onDelete: Cascade)
-  parent    MenuItem? @relation("MenuTree", fields: [parentId], references: [id], onDelete: Cascade)
+  sortOrder Int        @default(0)
+  menu      Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parent    MenuItem?  @relation("MenuTree", fields: [parentId], references: [id], onDelete: Cascade)
   children  MenuItem[] @relation("MenuTree")
+
   @@index([menuId, sortOrder])
 }
 

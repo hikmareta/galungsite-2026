@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Galung.id sedang menyiapkan pengalaman digital baru";
+export const alt = "Galung — Music Beyond Sound";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -75,7 +75,7 @@ export default function OpenGraphImage() {
         }}
       >
         <span style={{ width: 9, height: 9, borderRadius: 5, background: "#d6a64b" }} />
-        DALAM PENGEMBANGAN
+        MUSIC FOR EVERYONE
       </div>
       <div
         style={{
@@ -86,9 +86,8 @@ export default function OpenGraphImage() {
           letterSpacing: -2,
         }}
       >
-        <span>Website Galung.id</span>
-        <span style={{ color: "#b98a3c", fontStyle: "italic" }}>Sedang dalam</span>
-        <span>Masa Pengembangan</span>
+        <span>Music Beyond</span>
+        <span style={{ color: "#b98a3c", fontStyle: "italic" }}>Sound</span>
       </div>
       <div
         style={{
@@ -101,8 +100,8 @@ export default function OpenGraphImage() {
           fontSize: 17,
         }}
       >
-        <span style={{ width: 43, height: 1, background: "#b98a3c" }} />
-        Sebuah pengalaman baru sedang disiapkan.
+        <span style={{ width: 43, height: 1, background: "#b98a3c" }} />A visual music platform for
+        inclusive Angklung ensembles.
       </div>
     </div>,
     size,

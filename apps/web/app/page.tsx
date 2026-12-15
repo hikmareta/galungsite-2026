@@ -1,19 +1,30 @@
-import { AnnouncementPage, PageSections } from "@galung/ui";
+import { PageSections } from "@galung/ui";
 import { db } from "@galung/database";
 import { SiteFrame } from "./site-frame";
 import { getPublishedArticles, reportContentDatabaseUnavailable } from "./content";
+import { defaultHomeSections } from "./home-content";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  let page;
+  let sections: unknown = defaultHomeSections;
   try {
-    page = await db.page.findFirst({ where: { key: "home", status: "PUBLISHED", translations: { some: { locale: "id" } } }, include: { translations: { where: { locale: "id" } } } });
+    const page = await db.page.findFirst({
+      where: {
+        key: "home",
+        status: "PUBLISHED",
+        translations: { some: { locale: "id" } },
+      },
+      include: { translations: { where: { locale: "id" } } },
+    });
+    if (page?.translations[0]) sections = page.translations[0].sections;
   } catch {
     reportContentDatabaseUnavailable("home page");
-    return <AnnouncementPage contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL} />;
   }
-  if (!page?.translations[0]) return <AnnouncementPage contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL} />;
   const articles = await getPublishedArticles("id");
-  return <SiteFrame locale="id"><PageSections sections={page.translations[0].sections} articles={articles} /></SiteFrame>;
+  return (
+    <SiteFrame locale="id" currentPath="/">
+      <PageSections sections={sections} articles={articles} />
+    </SiteFrame>
+  );
 }

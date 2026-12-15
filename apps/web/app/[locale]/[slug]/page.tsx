@@ -29,5 +29,5 @@ export default async function PublicPage({ params }: Props) {
   const content = await getPage(params);
   if (!content) notFound();
   const articles = await getPublishedArticles(content.locale);
-  return <SiteFrame locale={content.locale}><PageSections sections={content.translation.sections} articles={articles} articleBaseUrl={content.locale === "en" ? "/en" : ""} /></SiteFrame>;
+  return <SiteFrame locale={content.locale} currentPath={`/${content.locale}/${encodeURIComponent(content.translation.slug)}`}><PageSections sections={content.translation.sections} articles={articles} articleBaseUrl={content.locale === "en" ? "/en" : ""} /></SiteFrame>;
 }
