@@ -43,7 +43,9 @@ const server = createServer(async (request, response) => {
       return;
     }
     response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify({ signedURL: `/storage/v1/object/sign/${bucket}/${key}?token=test` }));
+    response.end(
+      JSON.stringify({ signedURL: `/storage/v1/object/sign/${bucket}/${key}?token=test` }),
+    );
     return;
   }
 

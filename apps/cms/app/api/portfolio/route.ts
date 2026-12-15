@@ -48,10 +48,7 @@ function validTranslations(value: unknown): value is Array<Record<string, unknow
       if (typeof translation[field] === "string" && (translation[field] as string).length > max)
         return false;
     }
-    if (
-      translation.isPublished !== undefined &&
-      typeof translation.isPublished !== "boolean"
-    )
+    if (translation.isPublished !== undefined && typeof translation.isPublished !== "boolean")
       return false;
     seen.add(String(translation.locale));
     return true;

@@ -28,9 +28,7 @@ async function startScanner() {
         if (!length) {
           const payload = Buffer.concat(scanned);
           socket.end(
-            payload.includes(eicar)
-              ? "stream: Eicar-Test-Signature FOUND\0"
-              : "stream: OK\0",
+            payload.includes(eicar) ? "stream: Eicar-Test-Signature FOUND\0" : "stream: OK\0",
           );
           return;
         }

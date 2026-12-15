@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import {
-  LocalizedCmsPage,
-  localizedCmsPageMetadata,
-} from "../../localized-page";
+import { LocalizedCmsPage, localizedCmsPageMetadata } from "../../localized-page";
 
 export const dynamic = "force-dynamic";
 

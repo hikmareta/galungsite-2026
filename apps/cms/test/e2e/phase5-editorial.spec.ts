@@ -312,10 +312,12 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
         (translation: { locale: string }) => translation.locale === "en",
       ).body.html,
     ).toContain("<h2>Saved English structure</h2>");
-    const translations = (await db.post.findUniqueOrThrow({
-      where: { id: articleId },
-      include: { translations: true },
-    })).translations;
+    const translations = (
+      await db.post.findUniqueOrThrow({
+        where: { id: articleId },
+        include: { translations: true },
+      })
+    ).translations;
     expect(translations.map(({ locale }) => locale).sort()).toEqual(["en", "id"]);
 
     const secondCreate = await page.request.post("/api/articles", {
@@ -339,11 +341,11 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
       `/api/taxonomy/categories?id=${encodeURIComponent(categoryId)}`,
     );
     expect(categoryInUse.status()).toBe(409);
-    const tagInUse = await page.request.delete(`/api/taxonomy/tags?id=${encodeURIComponent(tagId)}`);
-    expect(tagInUse.status()).toBe(409);
-    const articleFeaturedMediaDelete = await page.request.delete(
-      `/api/media/${featuredMediaId}`,
+    const tagInUse = await page.request.delete(
+      `/api/taxonomy/tags?id=${encodeURIComponent(tagId)}`,
     );
+    expect(tagInUse.status()).toBe(409);
+    const articleFeaturedMediaDelete = await page.request.delete(`/api/media/${featuredMediaId}`);
     expect(articleFeaturedMediaDelete.status()).toBe(409);
     const detachFeaturedImage = await page.request.patch(`/api/articles/${articleId}`, {
       data: { featuredImageId: null },
@@ -367,9 +369,9 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
     }[];
     expect(revisions.length).toBeGreaterThanOrEqual(3);
     expect(revisions[0].version).toBeGreaterThan(revisions[1].version);
-    expect(revisions.some((revision) => revision.snapshot.translation?.title?.includes(suffix))).toBe(
-      true,
-    );
+    expect(
+      revisions.some((revision) => revision.snapshot.translation?.title?.includes(suffix)),
+    ).toBe(true);
     const restoreRevision = revisions.find(
       (revision) => revision.snapshot.translation?.title === `Artikel fase 5 ${suffix}`,
     );
@@ -450,12 +452,11 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
     await articleForm.locator('input[name="slug"]').fill(`cms-article-${suffix}`);
     await articleForm.locator(".rich-content").fill("Konten disimpan melalui editor CMS.");
     await articleForm.locator('select[name="featuredImageId"]').selectOption(featuredMediaId!);
-    await articleForm
-      .locator(`input[name="categoryIds"][value="${categoryId}"]`)
-      .check();
+    await articleForm.locator(`input[name="categoryIds"][value="${categoryId}"]`).check();
     await articleForm.locator(`input[name="tagIds"][value="${tagId}"]`).check();
     const cmsCreateResponse = page.waitForResponse(
-      (response) => response.url().endsWith("/api/articles") && response.request().method() === "POST",
+      (response) =>
+        response.url().endsWith("/api/articles") && response.request().method() === "POST",
     );
     await articleForm.getByRole("button", { name: "Buat draft" }).click();
     const cmsCreate = await cmsCreateResponse;
@@ -482,7 +483,9 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
     });
     expect(createEditor.status()).toBe(201);
     editorId = (await createEditor.json()).user.id as string;
-    editorContext = await browser.newContext({ baseURL: process.env.CMS_BASE_URL ?? "http://localhost:3001" });
+    editorContext = await browser.newContext({
+      baseURL: process.env.CMS_BASE_URL ?? "http://localhost:3001",
+    });
     const editorPage = await editorContext.newPage();
     await signIn(editorPage, editorEmail, editorPassword);
     expect((await editorPage.request.get("/api/articles")).status()).toBe(200);
@@ -536,9 +539,7 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
     });
     expect(editorRestore.status()).toBe(200);
     await editorPage.goto("/articles");
-    await expect(
-      editorPage.getByRole("heading", { name: "Artikel", exact: true }),
-    ).toBeVisible();
+    await expect(editorPage.getByRole("heading", { name: "Artikel", exact: true })).toBeVisible();
 
     await page.request.patch(`/api/articles/${articleId}`, {
       data: { categoryIds: [], tagIds: [], relatedIds: [] },
@@ -560,8 +561,9 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
     ).toBe(0);
     articleId = undefined;
     expect(
-      (await page.request.delete(`/api/taxonomy/categories?id=${encodeURIComponent(categoryId)}`))
-        .status(),
+      (
+        await page.request.delete(`/api/taxonomy/categories?id=${encodeURIComponent(categoryId)}`)
+      ).status(),
     ).toBe(200);
     categoryId = undefined;
     expect(
@@ -593,16 +595,22 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
     const mediaDeleteWithoutStorage = await page.request.delete(`/api/media/${featuredMediaId}`);
     expect(mediaDeleteWithoutStorage.status()).toBe(200);
     mediaObjectRemovedByApi.add(featuredMediaId!);
-    expect((await db.media.findUniqueOrThrow({ where: { id: featuredMediaId } })).deletedAt).toBeTruthy();
+    expect(
+      (await db.media.findUniqueOrThrow({ where: { id: featuredMediaId } })).deletedAt,
+    ).toBeTruthy();
     expect([400, 404]).toContain((await page.request.get(uploadedMedia.url)).status());
     const pdfDelete = await page.request.delete(`/api/media/${uploadedPdfId}`);
     expect(pdfDelete.status()).toBe(200);
     mediaObjectRemovedByApi.add(uploadedPdfId!);
-    expect((await db.media.findUniqueOrThrow({ where: { id: uploadedPdfId } })).deletedAt).toBeTruthy();
+    expect(
+      (await db.media.findUniqueOrThrow({ where: { id: uploadedPdfId } })).deletedAt,
+    ).toBeTruthy();
     const deletePrivateMedia = await page.request.delete(`/api/media/${uploadedPrivateMediaId}`);
     expect(deletePrivateMedia.status()).toBe(200);
     mediaObjectRemovedByApi.add(uploadedPrivateMediaId!);
-    expect((await db.media.findUniqueOrThrow({ where: { id: uploadedPrivateMediaId } })).deletedAt).toBeTruthy();
+    expect(
+      (await db.media.findUniqueOrThrow({ where: { id: uploadedPrivateMediaId } })).deletedAt,
+    ).toBeTruthy();
     featuredMediaId = undefined;
     uploadedPdfId = undefined;
     uploadedPrivateMediaId = undefined;
@@ -655,8 +663,7 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
       for (const item of testMedia) {
         if (mediaObjectRemovedByApi.has(item.id)) continue;
         const removal = await storage.storage.from(item.bucket).remove([item.storageKey]);
-        if (removal.error)
-          console.error(`Failed to remove E2E storage object ${item.storageKey}.`);
+        if (removal.error) console.error(`Failed to remove E2E storage object ${item.storageKey}.`);
       }
       await db.auditLog.deleteMany({
         where: { entityType: "Media", entityId: { in: createdMediaIds } },
@@ -671,8 +678,12 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
     }
     if (articleId || secondArticleId) {
       const remainingIds = [articleId, secondArticleId].filter((id): id is string => Boolean(id));
-      await db.auditLog.deleteMany({ where: { entityType: "Post", entityId: { in: remainingIds } } });
-      await db.contentRevision.deleteMany({ where: { entityType: "Post", entityId: { in: remainingIds } } });
+      await db.auditLog.deleteMany({
+        where: { entityType: "Post", entityId: { in: remainingIds } },
+      });
+      await db.contentRevision.deleteMany({
+        where: { entityType: "Post", entityId: { in: remainingIds } },
+      });
       await db.post.deleteMany({ where: { id: { in: remainingIds } } });
     }
     if (categoryId) await db.category.deleteMany({ where: { id: categoryId } });
@@ -683,7 +694,10 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
           OR: [{ userId: editorId }, { entityType: "User", entityId: editorId }],
         },
       });
-      await db.contentRevision.updateMany({ where: { authorId: editorId }, data: { authorId: null } });
+      await db.contentRevision.updateMany({
+        where: { authorId: editorId },
+        data: { authorId: null },
+      });
       await db.user.deleteMany({ where: { id: editorId } });
     }
   }

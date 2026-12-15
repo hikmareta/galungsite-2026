@@ -6,15 +6,15 @@ Overall status: **COMPLETED**
 
 ## Kriteria dan status
 
-| Kriteria | Status | Bukti / catatan |
-|---|---|---|
-| AC-3.1 Dashboard layout | PASS | Playwright Edge emulasi iPhone 13 membuktikan dashboard/Users tanpa horizontal overflow; drawer, Pages, Profil, dan logout berfungsi. |
-| AC-3.2 Dashboard data | PASS | Admin login berhasil; dashboard mengembalikan greeting dan metrik halaman/artikel/draft/published dari query Prisma/Supabase. |
-| AC-3.3 User management | PASS | Playwright Admin membuat akun Editor test, mengedit nama/role, menonaktifkan dan mengaktifkan kembali; akun test dan audit records terkait dibersihkan. Editor API Users/Roles `403`. |
-| AC-3.4 Account settings | PASS | E2E menguji profil, perubahan nama tanpa ganti password, password lama salah, penggantian password, login password baru, sesi sendiri dan revoke sesi lain; akun sementara dibersihkan. |
-| AC-3.5 Navigation permissions | PASS | Screenshot Editor menunjukkan menu administratif tidak tampil. Session fixture Editor membuktikan `/users` dan `/roles` tidak merender konten terlindungi, API Users/Roles merespons 403, Pages/Profil/sesi sendiri dapat diakses. Fixture dibersihkan. |
-| AC-3.6 UI states | PASS | E2E menguji empty state dashboard/Pages, success state user/profile, error password lama, validasi form, navigation/loading feedback, dan confirmation deactivate/reactivate. Global loading/error boundaries tersedia. |
-| AC-3.7 UX | PASS | E2E mobile menelusuri Dashboard → Pages → Profil → Logout; Users create/edit/status berfungsi, overflow assertion lulus, dead link dihapus. |
+| Kriteria                      | Status | Bukti / catatan                                                                                                                                                                                                                                         |
+| ----------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-3.1 Dashboard layout       | PASS   | Playwright Edge emulasi iPhone 13 membuktikan dashboard/Users tanpa horizontal overflow; drawer, Pages, Profil, dan logout berfungsi.                                                                                                                   |
+| AC-3.2 Dashboard data         | PASS   | Admin login berhasil; dashboard mengembalikan greeting dan metrik halaman/artikel/draft/published dari query Prisma/Supabase.                                                                                                                           |
+| AC-3.3 User management        | PASS   | Playwright Admin membuat akun Editor test, mengedit nama/role, menonaktifkan dan mengaktifkan kembali; akun test dan audit records terkait dibersihkan. Editor API Users/Roles `403`.                                                                   |
+| AC-3.4 Account settings       | PASS   | E2E menguji profil, perubahan nama tanpa ganti password, password lama salah, penggantian password, login password baru, sesi sendiri dan revoke sesi lain; akun sementara dibersihkan.                                                                 |
+| AC-3.5 Navigation permissions | PASS   | Screenshot Editor menunjukkan menu administratif tidak tampil. Session fixture Editor membuktikan `/users` dan `/roles` tidak merender konten terlindungi, API Users/Roles merespons 403, Pages/Profil/sesi sendiri dapat diakses. Fixture dibersihkan. |
+| AC-3.6 UI states              | PASS   | E2E menguji empty state dashboard/Pages, success state user/profile, error password lama, validasi form, navigation/loading feedback, dan confirmation deactivate/reactivate. Global loading/error boundaries tersedia.                                 |
+| AC-3.7 UX                     | PASS   | E2E mobile menelusuri Dashboard → Pages → Profil → Logout; Users create/edit/status berfungsi, overflow assertion lulus, dead link dihapus.                                                                                                             |
 
 ## Verifikasi lokal
 

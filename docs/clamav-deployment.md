@@ -48,14 +48,14 @@ Middleware.
 Pada Vercel Project CMS, buat environment variables berikut untuk Preview dan
 Production:
 
-| Variable | Nilai |
-| --- | --- |
-| `CLAMAV_HOST` | Hostname atau alamat private scanner yang dapat dijangkau CMS, tanpa skema `http://` |
-| `CLAMAV_PORT` | `3310`, kecuali port scanner disesuaikan |
-| `SUPABASE_URL` | URL project Supabase |
-| `SUPABASE_SECRET_KEY` | Secret key Supabase; tandai sebagai Secret dan CMS-only |
-| `SUPABASE_PUBLIC_MEDIA_BUCKET` | `public-media` |
-| `SUPABASE_PRIVATE_MEDIA_BUCKET` | `private-media` |
+| Variable                        | Nilai                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| `CLAMAV_HOST`                   | Hostname atau alamat private scanner yang dapat dijangkau CMS, tanpa skema `http://` |
+| `CLAMAV_PORT`                   | `3310`, kecuali port scanner disesuaikan                                             |
+| `SUPABASE_URL`                  | URL project Supabase                                                                 |
+| `SUPABASE_SECRET_KEY`           | Secret key Supabase; tandai sebagai Secret dan CMS-only                              |
+| `SUPABASE_PUBLIC_MEDIA_BUCKET`  | `public-media`                                                                       |
+| `SUPABASE_PRIVATE_MEDIA_BUCKET` | `private-media`                                                                      |
 
 Atur kedua bucket dengan batas file 4 MiB agar aplikasi tetap di bawah batas
 request body Vercel Free. Bucket `public-media` harus Public dengan allowlist

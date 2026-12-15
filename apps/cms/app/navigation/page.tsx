@@ -9,6 +9,16 @@ export default async function NavigationPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
   if (!hasPermission(user, "navigation.manage")) redirect("/dashboard");
-  const menus = await db.menu.findMany({ orderBy: { name: "asc" }, include: { items: { orderBy: [{ locale: "asc" }, { sortOrder: "asc" }] } } });
-  return <CmsShell user={user} title="Navigation" breadcrumb="Navigation"><p className="eyebrow">SITE STRUCTURE</p><h1>Navigation</h1><p className="muted">Kelola menu utama, footer, tautan, dan submenu dalam kedua bahasa.</p><NavigationPanel initialMenus={menus} /></CmsShell>;
+  const menus = await db.menu.findMany({
+    orderBy: { name: "asc" },
+    include: { items: { orderBy: [{ locale: "asc" }, { sortOrder: "asc" }] } },
+  });
+  return (
+    <CmsShell user={user} title="Navigation" breadcrumb="Navigation">
+      <p className="eyebrow">SITE STRUCTURE</p>
+      <h1>Navigation</h1>
+      <p className="muted">Kelola menu utama, footer, tautan, dan submenu dalam kedua bahasa.</p>
+      <NavigationPanel initialMenus={menus} />
+    </CmsShell>
+  );
 }

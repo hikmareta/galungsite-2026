@@ -20,15 +20,15 @@ Status: **COMPLETED — seluruh acceptance criteria lulus pada disposable stagin
 
 ## Acceptance matrix
 
-| Kriteria | Status | Bukti |
-| --- | --- | --- |
-| AC-8.1 Content integration | PASS | `public-content.ts`, filter `PUBLISHED`/`isPublished`, phase5 editorial production E2E |
-| AC-8.2 Publishing workflow | PASS | API Pages/Articles, preview, publish/update/unpublish, phase4 + phase8 production E2E |
-| AC-8.3 Revalidation | PASS | endpoint auth smoke `401/401/200`, CMS response `revalidation.ok`, retries, targeted production E2E |
-| AC-8.4 Cache | PASS | cache tags/TTL/deduplication tests, pre-publish cache miss, publish/update/unpublish invalidation E2E |
-| AC-8.5 Preview | PASS | authorization, latest draft, noindex/no-store, preview checks in phase4/phase5/phase8 E2E |
-| AC-8.6 API security | PASS | server RBAC, validation, constant-time token, rate limit, generic errors, E2E authorization |
-| AC-8.7 Reliability | PASS | retry exhaustion test, structured failure logs, persisted write ordering, dan UI recovery feedback |
+| Kriteria                   | Status | Bukti                                                                                                 |
+| -------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| AC-8.1 Content integration | PASS   | `public-content.ts`, filter `PUBLISHED`/`isPublished`, phase5 editorial production E2E                |
+| AC-8.2 Publishing workflow | PASS   | API Pages/Articles, preview, publish/update/unpublish, phase4 + phase8 production E2E                 |
+| AC-8.3 Revalidation        | PASS   | endpoint auth smoke `401/401/200`, CMS response `revalidation.ok`, retries, targeted production E2E   |
+| AC-8.4 Cache               | PASS   | cache tags/TTL/deduplication tests, pre-publish cache miss, publish/update/unpublish invalidation E2E |
+| AC-8.5 Preview             | PASS   | authorization, latest draft, noindex/no-store, preview checks in phase4/phase5/phase8 E2E             |
+| AC-8.6 API security        | PASS   | server RBAC, validation, constant-time token, rate limit, generic errors, E2E authorization           |
+| AC-8.7 Reliability         | PASS   | retry exhaustion test, structured failure logs, persisted write ordering, dan UI recovery feedback    |
 
 Status fase `COMPLETED` berdasarkan disposable staging E2E dengan PostgreSQL 19,
 CMS, dan website berjalan sebagai dua production Next.js servers. Fallback

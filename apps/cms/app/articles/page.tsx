@@ -7,7 +7,11 @@ import { readArticleHtml } from "../../lib/article-content";
 
 export const dynamic = "force-dynamic";
 
-export default async function ArticlesPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
+export default async function ArticlesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; page?: string }>;
+}) {
   const user = await getSessionUser();
   if (!user) redirect("/login");
   if (!hasPermission(user, "content.read")) redirect("/dashboard");
@@ -15,7 +19,19 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
   const query = typeof filters.q === "string" ? filters.q.trim().slice(0, 120) : "";
   const page = Math.max(1, Number.parseInt(filters.page ?? "1", 10) || 1);
   const pageSize = 20;
-  const where = query ? { translations: { some: { OR: [{ title: { contains: query, mode: "insensitive" as const } }, { slug: { contains: query, mode: "insensitive" as const } }, { excerpt: { contains: query, mode: "insensitive" as const } }] } } } : {};
+  const where = query
+    ? {
+        translations: {
+          some: {
+            OR: [
+              { title: { contains: query, mode: "insensitive" as const } },
+              { slug: { contains: query, mode: "insensitive" as const } },
+              { excerpt: { contains: query, mode: "insensitive" as const } },
+            ],
+          },
+        },
+      }
+    : {};
   const [total, articles, categories, tags, media] = await Promise.all([
     db.post.count({ where }),
     db.post.findMany({
@@ -52,8 +68,18 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
       <h1>Artikel</h1>
       <p className="muted">Tulis, tinjau, dan publikasikan cerita Galung.</p>
       <form className="cms-content-search" action="/articles" method="get">
-        <label>Cari artikel<input name="q" defaultValue={query} maxLength={120} placeholder="Judul, slug, atau ringkasan" /></label>
-        <button className="button button-secondary" type="submit">Cari</button>
+        <label>
+          Cari artikel
+          <input
+            name="q"
+            defaultValue={query}
+            maxLength={120}
+            placeholder="Judul, slug, atau ringkasan"
+          />
+        </label>
+        <button className="button button-secondary" type="submit">
+          Cari
+        </button>
         {query && <a href="/articles">Hapus filter</a>}
       </form>
       <ArticlesPanel
@@ -76,11 +102,27 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
         canDelete={hasPermission(user, "content.delete")}
         canPublish={hasPermission(user, "content.publish")}
       />
-      {total > pageSize && <nav className="pagination" aria-label="Halaman artikel">
-        {page > 1 && <a href={`/articles?${new URLSearchParams({ ...(query ? { q: query } : {}), page: String(page - 1) })}`}>Sebelumnya</a>}
-        <span>Halaman {page} dari {Math.ceil(total / pageSize)}</span>
-        {page < Math.ceil(total / pageSize) && <a href={`/articles?${new URLSearchParams({ ...(query ? { q: query } : {}), page: String(page + 1) })}`}>Berikutnya</a>}
-      </nav>}
+      {total > pageSize && (
+        <nav className="pagination" aria-label="Halaman artikel">
+          {page > 1 && (
+            <a
+              href={`/articles?${new URLSearchParams({ ...(query ? { q: query } : {}), page: String(page - 1) })}`}
+            >
+              Sebelumnya
+            </a>
+          )}
+          <span>
+            Halaman {page} dari {Math.ceil(total / pageSize)}
+          </span>
+          {page < Math.ceil(total / pageSize) && (
+            <a
+              href={`/articles?${new URLSearchParams({ ...(query ? { q: query } : {}), page: String(page + 1) })}`}
+            >
+              Berikutnya
+            </a>
+          )}
+        </nav>
+      )}
     </CmsShell>
   );
 }

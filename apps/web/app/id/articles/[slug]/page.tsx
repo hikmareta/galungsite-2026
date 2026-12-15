@@ -16,10 +16,6 @@ export async function generateMetadata({
   });
 }
 
-export default function IndonesianArticlePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default function IndonesianArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   return <LocalizedArticlePage params={params.then(({ slug }) => ({ locale: "id", slug }))} />;
 }

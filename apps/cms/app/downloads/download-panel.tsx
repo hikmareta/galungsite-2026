@@ -130,7 +130,7 @@ export function DownloadPanel({
       );
       setActive(release);
       setShowEditor(true);
-       setMessage(publicSaveFeedback(data, "Informasi rilis tersimpan."));
+      setMessage(publicSaveFeedback(data, "Informasi rilis tersimpan."));
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
     } finally {

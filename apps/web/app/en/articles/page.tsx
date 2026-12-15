@@ -17,9 +17,6 @@ export default function EnglishArticlesPage({
   searchParams: Promise<{ category?: string; tag?: string; q?: string; page?: string }>;
 }) {
   return (
-    <LocalizedArticlesPage
-      params={Promise.resolve({ locale: "en" })}
-      searchParams={searchParams}
-    />
+    <LocalizedArticlesPage params={Promise.resolve({ locale: "en" })} searchParams={searchParams} />
   );
 }

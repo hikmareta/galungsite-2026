@@ -34,17 +34,11 @@ vi.mock("next/cache", () => ({
 vi.mock("@galung/database", () => ({ db: runtime.db }));
 
 import { POST } from "../../web/app/api/revalidate/route";
-import {
-  getPublishedArticles,
-  getPublishedPageBySlug,
-} from "../../web/app/public-content";
+import { getPublishedArticles, getPublishedPageBySlug } from "../../web/app/public-content";
 
 const secret = "c".repeat(32);
 
-function revalidationRequest(
-  authorization: string | undefined,
-  body?: unknown,
-) {
+function revalidationRequest(authorization: string | undefined, body?: unknown) {
   return new Request("https://galung.example/api/revalidate", {
     method: "POST",
     ...(authorization ? { headers: { authorization } } : {}),
@@ -90,10 +84,7 @@ describe("Phase 8 web revalidation endpoint", () => {
     expect(payload.tags).toContain("cms:public");
     expect(runtime.revalidateTag).toHaveBeenCalledWith("cms:articles", { expire: 0 });
     expect(runtime.revalidatePath).toHaveBeenCalledWith("/", "layout");
-    expect(runtime.revalidatePath).toHaveBeenCalledWith(
-      "/articles/[slug]",
-      "page",
-    );
+    expect(runtime.revalidatePath).toHaveBeenCalledWith("/articles/[slug]", "page");
   });
 
   it("rejects malformed metadata without invoking cache invalidation", async () => {
@@ -126,15 +117,14 @@ describe("Phase 8 public content cache", () => {
         where: {
           locale: "id",
           slug: "tentang-galung",
-           isPublished: true,
-           page: { status: "PUBLISHED" },
+          isPublished: true,
+          page: { status: "PUBLISHED" },
         },
       }),
     );
     expect(
-      runtime.cacheDefinitions.find(({ keyParts }) =>
-        keyParts.includes("public-page-by-slug"),
-      )?.options,
+      runtime.cacheDefinitions.find(({ keyParts }) => keyParts.includes("public-page-by-slug"))
+        ?.options,
     ).toMatchObject({
       revalidate: 300,
       tags: ["cms:public", "cms:pages"],
@@ -152,7 +142,7 @@ describe("Phase 8 public content cache", () => {
       expect.objectContaining({
         where: {
           status: "PUBLISHED",
-           translations: { some: { locale: "en", isPublished: true } },
+          translations: { some: { locale: "en", isPublished: true } },
         },
       }),
     );

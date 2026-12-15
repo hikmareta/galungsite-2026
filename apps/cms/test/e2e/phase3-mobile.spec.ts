@@ -14,7 +14,8 @@ test("Admin mobile dashboard layout and navigation", async ({ page }) => {
   await page.getByLabel("Email").fill(email!);
   await page.getByLabel("Password").fill(password!);
   const loginResponse = page.waitForResponse(
-    (response) => response.url().endsWith("/api/auth/login") && response.request().method() === "POST",
+    (response) =>
+      response.url().endsWith("/api/auth/login") && response.request().method() === "POST",
   );
   await page.getByRole("button", { name: "Masuk" }).click();
   expect((await loginResponse).status()).toBe(200);
@@ -26,13 +27,26 @@ test("Admin mobile dashboard layout and navigation", async ({ page }) => {
     viewport: document.documentElement.clientWidth,
     content: document.documentElement.scrollWidth,
   }));
-  expect(overflow.content, `horizontal overflow: ${JSON.stringify(overflow)}`).toBeLessThanOrEqual(overflow.viewport);
-  await page.screenshot({ path: resolve(process.cwd(), "../../docs/evidence/cms-dashboard-mobile-admin.png"), fullPage: true });
+  expect(overflow.content, `horizontal overflow: ${JSON.stringify(overflow)}`).toBeLessThanOrEqual(
+    overflow.viewport,
+  );
+  await page.screenshot({
+    path: resolve(process.cwd(), "../../docs/evidence/cms-dashboard-mobile-admin.png"),
+    fullPage: true,
+  });
 
   await page.getByRole("button", { name: "Buka menu" }).click();
-  await expect(page.getByRole("navigation", { name: "Navigasi utama" }).getByRole("link", { name: "Pages" })).toBeVisible();
-  await page.screenshot({ path: resolve(process.cwd(), "../../docs/evidence/cms-sidebar-mobile-admin.png"), fullPage: true });
-  await page.getByRole("navigation", { name: "Navigasi utama" }).getByRole("link", { name: "Pages" }).click();
+  await expect(
+    page.getByRole("navigation", { name: "Navigasi utama" }).getByRole("link", { name: "Pages" }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: resolve(process.cwd(), "../../docs/evidence/cms-sidebar-mobile-admin.png"),
+    fullPage: true,
+  });
+  await page
+    .getByRole("navigation", { name: "Navigasi utama" })
+    .getByRole("link", { name: "Pages" })
+    .click();
   await expect(page).toHaveURL("/pages");
   await expect(page.getByRole("heading", { name: "Pages" })).toBeVisible();
   await expect(page.getByText("Belum ada halaman.")).toBeVisible();

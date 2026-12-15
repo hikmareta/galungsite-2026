@@ -25,10 +25,7 @@ export async function generateMetadata({
         : "Projects and collaborations published by the Galung team.",
     path: "/portfolio",
     alternates: {
-      [locale === "id" ? "en" : "id"]: localizedPath(
-        locale === "id" ? "en" : "id",
-        "/portfolio",
-      ),
+      [locale === "id" ? "en" : "id"]: localizedPath(locale === "id" ? "en" : "id", "/portfolio"),
     },
   });
 }
@@ -51,8 +48,8 @@ export async function PortfolioPage({
     status: "PUBLISHED" as const,
     translations: {
       some: {
-         locale,
-         isPublished: true,
+        locale,
+        isPublished: true,
         ...(q
           ? {
               OR: [
@@ -100,10 +97,10 @@ export async function PortfolioPage({
         id: true,
         category: true,
         year: true,
-         translations: {
-           where: { locale, isPublished: true },
-           select: { title: true, slug: true, excerpt: true },
-         },
+        translations: {
+          where: { locale, isPublished: true },
+          select: { title: true, slug: true, excerpt: true },
+        },
         coverImage: { select: { url: true, altText: true } },
       },
     });

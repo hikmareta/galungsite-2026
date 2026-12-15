@@ -244,9 +244,7 @@ export function PagesPanel({
   const [slug, setSlug] = useState(selectedTranslation?.slug ?? "");
   const [description, setDescription] = useState(selectedTranslation?.description ?? "");
   const [seoTitle, setSeoTitle] = useState(selectedTranslation?.seoTitle ?? "");
-  const [seoDescription, setSeoDescription] = useState(
-    selectedTranslation?.seoDescription ?? "",
-  );
+  const [seoDescription, setSeoDescription] = useState(selectedTranslation?.seoDescription ?? "");
   const [isPublished, setIsPublished] = useState(selectedTranslation?.isPublished ?? false);
   const [sections, setSections] = useState<PageSection[]>(
     Array.isArray(selectedTranslation?.sections)
@@ -351,30 +349,30 @@ export function PagesPanel({
       const response = await fetch(`/api/pages/${selected.id}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
-       body: JSON.stringify({
-         locale,
-         title,
-         slug,
-         description,
-         seoTitle,
-         seoDescription,
-         sections,
-         ...(canPublish ? { isPublished } : {}),
-       }),
+        body: JSON.stringify({
+          locale,
+          title,
+          slug,
+          description,
+          seoTitle,
+          seoDescription,
+          sections,
+          ...(canPublish ? { isPublished } : {}),
+        }),
       });
       const data = await response.json();
       if (!response.ok) setMessage(data.error ?? "Gagal menyimpan halaman.");
       else {
         setPages((current) => current.map((page) => (page.id === selected.id ? data.page : page)));
         setSelected(data.page);
-         setMessage(
-           publicSaveFeedback(
-             data,
-             data.version
-               ? `Tersimpan sebagai revisi ${data.version}.`
-               : "Terjemahan baru berhasil dibuat.",
-           ),
-         );
+        setMessage(
+          publicSaveFeedback(
+            data,
+            data.version
+              ? `Tersimpan sebagai revisi ${data.version}.`
+              : "Terjemahan baru berhasil dibuat.",
+          ),
+        );
       }
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
@@ -733,11 +731,13 @@ export function PagesPanel({
               </div>
               <div className="seo-preview">
                 <span>Pratinjau hasil pencarian</span>
-                   <strong>{seoTitle || title || "Judul halaman"}</strong>
+                <strong>{seoTitle || title || "Judul halaman"}</strong>
                 <code>
                   https://galung.id/{locale}/{slug || "slug-halaman"}
                 </code>
-                   <p>{seoDescription || description || "Deskripsi halaman akan ditampilkan di sini."}</p>
+                <p>
+                  {seoDescription || description || "Deskripsi halaman akan ditampilkan di sini."}
+                </p>
               </div>
             </section>
           )}

@@ -75,13 +75,10 @@ describe("Phase 8 CMS-to-web revalidation", () => {
 
   it("gives the editor a recovery message when content was saved but the web was not refreshed", () => {
     expect(
-      publicSaveFeedback(
-        { revalidation: { ok: false, attempts: 3 } },
-        "Artikel tersimpan.",
-      ),
+      publicSaveFeedback({ revalidation: { ok: false, attempts: 3 } }, "Artikel tersimpan."),
     ).toContain("Website publik belum diperbarui");
-    expect(publicSaveFeedback({ revalidation: { ok: true, attempts: 1 } }, "Artikel tersimpan.")).toBe(
-      "Artikel tersimpan.",
-    );
+    expect(
+      publicSaveFeedback({ revalidation: { ok: true, attempts: 1 } }, "Artikel tersimpan."),
+    ).toBe("Artikel tersimpan.");
   });
 });

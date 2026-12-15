@@ -107,10 +107,12 @@ export function PortfolioPanel({
       year: year ? Number(year) : null,
       coverImageId: coverImageId || null,
       status,
-       translations: (["id", "en"] as const)
-         .map((locale) => translations[locale])
-         .map((translation) => (canPublish ? translation : { ...translation, isPublished: undefined }))
-         .filter((item) => item.title.trim() && item.slug.trim()),
+      translations: (["id", "en"] as const)
+        .map((locale) => translations[locale])
+        .map((translation) =>
+          canPublish ? translation : { ...translation, isPublished: undefined },
+        )
+        .filter((item) => item.title.trim() && item.slug.trim()),
       gallery: galleryIds.map((mediaId) => ({
         mediaId,
         altText: media.find((item) => item.id === mediaId)?.altText ?? "",
@@ -133,7 +135,7 @@ export function PortfolioPanel({
       );
       setActive(project);
       setShowEditor(true);
-       setMessage(publicSaveFeedback(data, "Project portfolio tersimpan."));
+      setMessage(publicSaveFeedback(data, "Project portfolio tersimpan."));
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
     } finally {

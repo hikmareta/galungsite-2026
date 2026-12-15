@@ -132,26 +132,26 @@ const getCachedPublishedArticles = unstable_cache(
 
 const getPublishedArticleBySlugFresh = async (locale: PublicLocale, slug: string) =>
   db.postTranslation.findFirst({
-      where: { slug, locale, isPublished: true, post: { status: "PUBLISHED" } },
-      include: {
-        post: {
-          include: {
-            author: { select: { name: true } },
-            translations: {
-              where: { isPublished: true },
-              select: { locale: true, slug: true },
-            },
-            featuredImage: { select: { url: true, altText: true, caption: true } },
-            categories: { include: { category: true } },
-            tags: { include: { tag: true } },
-            relatedTo: {
-              where: { status: "PUBLISHED" },
-              include: { translations: { where: { locale, isPublished: true } } },
-            },
+    where: { slug, locale, isPublished: true, post: { status: "PUBLISHED" } },
+    include: {
+      post: {
+        include: {
+          author: { select: { name: true } },
+          translations: {
+            where: { isPublished: true },
+            select: { locale: true, slug: true },
+          },
+          featuredImage: { select: { url: true, altText: true, caption: true } },
+          categories: { include: { category: true } },
+          tags: { include: { tag: true } },
+          relatedTo: {
+            where: { status: "PUBLISHED" },
+            include: { translations: { where: { locale, isPublished: true } } },
           },
         },
       },
-    });
+    },
+  });
 
 const getCachedArticleListing = unstable_cache(
   async (
@@ -178,9 +178,7 @@ const getCachedArticleListing = unstable_cache(
             : {}),
         },
       },
-      ...(categorySlug
-        ? { categories: { some: { category: { slug: categorySlug } } } }
-        : {}),
+      ...(categorySlug ? { categories: { some: { category: { slug: categorySlug } } } } : {}),
       ...(tagSlug ? { tags: { some: { tag: { slug: tagSlug } } } } : {}),
     };
 

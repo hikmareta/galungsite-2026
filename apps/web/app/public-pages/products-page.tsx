@@ -23,7 +23,9 @@ export async function generateMetadata({
         ? "Alat yang membantu semua orang mempelajari dan memainkan musik bersama."
         : "Tools that help everyone learn and play music together.",
     path: "/products",
-    alternates: { [locale === "id" ? "en" : "id"]: localizedPath(locale === "id" ? "en" : "id", "/products") },
+    alternates: {
+      [locale === "id" ? "en" : "id"]: localizedPath(locale === "id" ? "en" : "id", "/products"),
+    },
   });
 }
 
@@ -55,7 +57,7 @@ export async function ProductsPage({ params }: { params: Promise<{ locale: strin
         id: true,
         key: true,
         translations: {
-           where: { locale, isPublished: true },
+          where: { locale, isPublished: true },
           select: { title: true, slug: true, tagline: true, description: true, features: true },
         },
         featuredImage: { select: { url: true, altText: true } },
@@ -65,7 +67,7 @@ export async function ProductsPage({ params }: { params: Promise<{ locale: strin
     console.error("[Galung web] Product listing lookup failed.");
   }
   return (
-      <SiteFrame locale={locale} currentPath={localizedPath(locale, "/products")}>
+    <SiteFrame locale={locale} currentPath={localizedPath(locale, "/products")}>
       <section className="page-section products-index-hero">
         <p className="page-eyebrow">{isId ? "PLATFORM MUSIK VISUAL" : "VISUAL MUSIC PLATFORM"}</p>
         <h1>{isId ? "Produk Galung" : "Galung Products"}</h1>
@@ -99,7 +101,12 @@ export async function ProductsPage({ params }: { params: Promise<{ locale: strin
                   <div className="product-public-card-content">
                     {translation.tagline && <p className="page-eyebrow">{translation.tagline}</p>}
                     <h2>
-                      <Link href={localizedPath(locale, `/products/${encodeURIComponent(translation.slug)}`)}>
+                      <Link
+                        href={localizedPath(
+                          locale,
+                          `/products/${encodeURIComponent(translation.slug)}`,
+                        )}
+                      >
                         {translation.title}
                       </Link>
                     </h2>
@@ -113,7 +120,10 @@ export async function ProductsPage({ params }: { params: Promise<{ locale: strin
                     )}
                     <Link
                       className="ui-button ui-button-secondary"
-                      href={localizedPath(locale, `/products/${encodeURIComponent(translation.slug)}`)}
+                      href={localizedPath(
+                        locale,
+                        `/products/${encodeURIComponent(translation.slug)}`,
+                      )}
                     >
                       {isId ? "Pelajari produk" : "Explore product"}{" "}
                       <span aria-hidden="true">↗</span>

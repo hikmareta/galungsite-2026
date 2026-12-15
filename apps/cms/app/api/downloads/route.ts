@@ -290,11 +290,12 @@ export async function PATCH(request: Request) {
       userId: user.id,
     });
     const revalidation = await revalidatePublicWebsite({
-      reason: release.isPublished !== current.isPublished
-        ? release.isPublished
-          ? "download-published"
-          : "download-unpublished"
-        : "download-updated",
+      reason:
+        release.isPublished !== current.isPublished
+          ? release.isPublished
+            ? "download-published"
+            : "download-unpublished"
+          : "download-updated",
       entityType: "DownloadRelease",
       entityId: release.id,
     });

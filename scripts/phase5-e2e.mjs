@@ -33,13 +33,8 @@ if (!environment.DATABASE_URL) {
   console.error("DATABASE_URL is required for the Phase 5 E2E fixture database.");
   process.exit(1);
 }
-if (
-  useRealServices &&
-  (!environment.SUPABASE_URL || !environment.SUPABASE_SECRET_KEY)
-) {
-  console.error(
-    "Real-service E2E needs SUPABASE_URL and SUPABASE_SECRET_KEY.",
-  );
+if (useRealServices && (!environment.SUPABASE_URL || !environment.SUPABASE_SECRET_KEY)) {
+  console.error("Real-service E2E needs SUPABASE_URL and SUPABASE_SECRET_KEY.");
   process.exit(1);
 }
 
@@ -101,9 +96,7 @@ async function assertPortFree(port) {
 }
 
 try {
-  const ports = useRealServices
-    ? [webPort, cmsPort]
-    : [webPort, cmsPort, 3310, 3311, 4000];
+  const ports = useRealServices ? [webPort, cmsPort] : [webPort, cmsPort, 3310, 3311, 4000];
   await Promise.all(ports.map(assertPortFree));
   if (!useRealServices) {
     start(
@@ -112,12 +105,7 @@ try {
       [],
       cmsDirectory,
     );
-    start(
-      "ClamAV",
-      resolve(cmsDirectory, "test/e2e/clamav-mock-server.mjs"),
-      [],
-      cmsDirectory,
-    );
+    start("ClamAV", resolve(cmsDirectory, "test/e2e/clamav-mock-server.mjs"), [], cmsDirectory);
   }
   const cms = start(
     "CMS",
@@ -134,8 +122,7 @@ try {
 
   for (const { label, child } of children) {
     child.once("exit", (code) => {
-      if (code !== null && code !== 0)
-        console.error(`${label} process exited with code ${code}.`);
+      if (code !== null && code !== 0) console.error(`${label} process exited with code ${code}.`);
     });
   }
 

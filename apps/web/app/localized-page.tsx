@@ -39,13 +39,7 @@ export async function localizedCmsPageMetadata(
   });
 }
 
-export async function LocalizedCmsPage({
-  locale,
-  slug,
-}: {
-  locale: PublicLocale;
-  slug: string;
-}) {
+export async function LocalizedCmsPage({ locale, slug }: { locale: PublicLocale; slug: string }) {
   const page = await getLocalizedCmsPage(locale, slug);
   if (!page) notFound();
   const articles = await getPublishedArticles(locale);

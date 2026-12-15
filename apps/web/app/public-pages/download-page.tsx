@@ -77,10 +77,7 @@ export async function generateMetadata({
         : "Choose the Galung release that fits your device.",
     path: "/download",
     alternates: {
-      [locale === "id" ? "en" : "id"]: localizedPath(
-        locale === "id" ? "en" : "id",
-        "/download",
-      ),
+      [locale === "id" ? "en" : "id"]: localizedPath(locale === "id" ? "en" : "id", "/download"),
     },
   });
 }

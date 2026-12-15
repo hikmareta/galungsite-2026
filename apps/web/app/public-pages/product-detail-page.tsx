@@ -103,7 +103,7 @@ export async function ProductDetailPage({ params }: Props) {
             <h1>{product.title}</h1>
             {product.description && <p className="page-lead">{product.description}</p>}
             {releases.length > 0 && (
-                  <a className="ui-button ui-button-primary" href={localizedPath(locale, "/download")}>
+              <a className="ui-button ui-button-primary" href={localizedPath(locale, "/download")}>
                 {isId ? "Lihat download" : "View downloads"} <span aria-hidden="true">↓</span>
               </a>
             )}

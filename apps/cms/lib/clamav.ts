@@ -5,9 +5,7 @@ const MAX_RESPONSE_BYTES = 4096;
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 export type ScanResult =
-  | { status: "clean" }
-  | { status: "infected"; signature: string }
-  | { status: "unavailable" };
+  { status: "clean" } | { status: "infected"; signature: string } | { status: "unavailable" };
 
 export async function scanWithClamAV(
   bytes: Buffer,
@@ -48,8 +46,7 @@ export async function scanWithClamAV(
     });
     socket.on("data", (chunk: Buffer) => {
       response = Buffer.concat([response, chunk]);
-      if (response.length > MAX_RESPONSE_BYTES)
-        return finish({ status: "unavailable" });
+      if (response.length > MAX_RESPONSE_BYTES) return finish({ status: "unavailable" });
       if (!response.includes(0)) return;
       const message = response.toString("utf8").split("\0", 1)[0].trim();
       if (message.endsWith(" OK")) return finish({ status: "clean" });

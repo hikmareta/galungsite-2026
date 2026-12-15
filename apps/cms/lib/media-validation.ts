@@ -51,7 +51,10 @@ export function hasActivePdfContent(bytes: Buffer) {
     const dictionary = source.slice(Math.max(0, marker.index! - 4096), marker.index);
     if (!/\/FlateDecode\b/.test(dictionary)) continue;
     if (/\/(?:ASCII85Decode|ASCIIHexDecode|LZWDecode)\b/.test(dictionary)) return true;
-    const compressed = Buffer.from(source.slice(streamStart, streamEnd).replace(/[\r\n]+$/, ""), "latin1");
+    const compressed = Buffer.from(
+      source.slice(streamStart, streamEnd).replace(/[\r\n]+$/, ""),
+      "latin1",
+    );
     try {
       const expanded = inflateSync(compressed, { maxOutputLength: 8 * 1024 * 1024 });
       inspectedBytes += expanded.length;

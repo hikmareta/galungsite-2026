@@ -28,9 +28,7 @@ const server = createServer((socket) => {
       if (length === 0) {
         const payload = Buffer.concat(scannedChunks);
         socket.end(
-          payload.includes(EICAR_MARKER)
-            ? "stream: Eicar-Test-Signature FOUND\0"
-            : "stream: OK\0",
+          payload.includes(EICAR_MARKER) ? "stream: Eicar-Test-Signature FOUND\0" : "stream: OK\0",
         );
         return;
       }

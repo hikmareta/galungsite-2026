@@ -138,109 +138,112 @@ export async function POST(request: Request) {
     const version =
       (await db.contentRevision.count({ where: { entityType: "Post", entityId: post.id } })) + 1;
     try {
-    const restored = await db.$transaction(async (tx) => {
-      await tx.contentRevision.create({
-        data: {
-          entityType: "Post",
-          entityId: post.id,
-          version,
-          snapshot: {
-            locale: String(locale),
-            translation: post.translations.find((item) => item.locale === locale)
-              ? {
-                  title: post.translations.find((item) => item.locale === locale)!.title,
-                  slug: post.translations.find((item) => item.locale === locale)!.slug,
-                  excerpt: post.translations.find((item) => item.locale === locale)!.excerpt,
-                  body: post.translations.find((item) => item.locale === locale)!.body,
-                  seoTitle: post.translations.find((item) => item.locale === locale)!.seoTitle,
-                  seoDescription: post.translations.find((item) => item.locale === locale)!
-                    .seoDescription,
-                }
-              : null,
-            status: post.status,
-            publishedAt: post.publishedAt?.toISOString() ?? null,
-            featuredImageId: post.featuredImageId,
-            categoryIds: post.categories.map(({ categoryId }) => categoryId),
-            tagIds: post.tags.map(({ tagId }) => tagId),
-            relatedIds: post.relatedTo.map(({ id }) => id),
-            restoredFrom: revision.id,
-          } as Prisma.InputJsonValue,
-          authorId: user.id,
-        },
-      });
-      if (!translation) {
-        await tx.postTranslation.deleteMany({
-          where: { postId: post.id, locale: locale as "id" | "en" },
-        });
-      } else {
-        const html =
-          translation.body && typeof translation.body === "object" && "html" in translation.body
-            ? (translation.body as { html?: unknown }).html
-            : "";
-        const safeBody = { html: sanitizeArticleHtml(html) } as Prisma.InputJsonValue;
-        await tx.postTranslation.upsert({
-          where: { postId_locale: { postId: post.id, locale: locale as "id" | "en" } },
-          create: {
-            postId: post.id,
-            locale: locale as "id" | "en",
-            title: translation.title as string,
-            slug: translation.slug as string,
-            excerpt: typeof translation.excerpt === "string" ? translation.excerpt : null,
-            body: safeBody,
-            seoTitle: typeof translation.seoTitle === "string" ? translation.seoTitle : null,
-            seoDescription:
-              typeof translation.seoDescription === "string" ? translation.seoDescription : null,
-          },
-          update: {
-            title: translation.title as string,
-            slug: translation.slug as string,
-            excerpt: typeof translation.excerpt === "string" ? translation.excerpt : null,
-            body: safeBody,
-            seoTitle: typeof translation.seoTitle === "string" ? translation.seoTitle : null,
-            seoDescription:
-              typeof translation.seoDescription === "string" ? translation.seoDescription : null,
+      const restored = await db.$transaction(async (tx) => {
+        await tx.contentRevision.create({
+          data: {
+            entityType: "Post",
+            entityId: post.id,
+            version,
+            snapshot: {
+              locale: String(locale),
+              translation: post.translations.find((item) => item.locale === locale)
+                ? {
+                    title: post.translations.find((item) => item.locale === locale)!.title,
+                    slug: post.translations.find((item) => item.locale === locale)!.slug,
+                    excerpt: post.translations.find((item) => item.locale === locale)!.excerpt,
+                    body: post.translations.find((item) => item.locale === locale)!.body,
+                    seoTitle: post.translations.find((item) => item.locale === locale)!.seoTitle,
+                    seoDescription: post.translations.find((item) => item.locale === locale)!
+                      .seoDescription,
+                  }
+                : null,
+              status: post.status,
+              publishedAt: post.publishedAt?.toISOString() ?? null,
+              featuredImageId: post.featuredImageId,
+              categoryIds: post.categories.map(({ categoryId }) => categoryId),
+              tagIds: post.tags.map(({ tagId }) => tagId),
+              relatedIds: post.relatedTo.map(({ id }) => id),
+              restoredFrom: revision.id,
+            } as Prisma.InputJsonValue,
+            authorId: user.id,
           },
         });
-      }
-      await tx.postCategory.deleteMany({ where: { postId: post.id } });
-      await tx.postTag.deleteMany({ where: { postId: post.id } });
-      if (categoryIds.length)
-        await tx.postCategory.createMany({
-          data: categoryIds.map((categoryId) => ({ postId: post.id, categoryId })),
+        if (!translation) {
+          await tx.postTranslation.deleteMany({
+            where: { postId: post.id, locale: locale as "id" | "en" },
+          });
+        } else {
+          const html =
+            translation.body && typeof translation.body === "object" && "html" in translation.body
+              ? (translation.body as { html?: unknown }).html
+              : "";
+          const safeBody = { html: sanitizeArticleHtml(html) } as Prisma.InputJsonValue;
+          await tx.postTranslation.upsert({
+            where: { postId_locale: { postId: post.id, locale: locale as "id" | "en" } },
+            create: {
+              postId: post.id,
+              locale: locale as "id" | "en",
+              title: translation.title as string,
+              slug: translation.slug as string,
+              excerpt: typeof translation.excerpt === "string" ? translation.excerpt : null,
+              body: safeBody,
+              seoTitle: typeof translation.seoTitle === "string" ? translation.seoTitle : null,
+              seoDescription:
+                typeof translation.seoDescription === "string" ? translation.seoDescription : null,
+            },
+            update: {
+              title: translation.title as string,
+              slug: translation.slug as string,
+              excerpt: typeof translation.excerpt === "string" ? translation.excerpt : null,
+              body: safeBody,
+              seoTitle: typeof translation.seoTitle === "string" ? translation.seoTitle : null,
+              seoDescription:
+                typeof translation.seoDescription === "string" ? translation.seoDescription : null,
+            },
+          });
+        }
+        await tx.postCategory.deleteMany({ where: { postId: post.id } });
+        await tx.postTag.deleteMany({ where: { postId: post.id } });
+        if (categoryIds.length)
+          await tx.postCategory.createMany({
+            data: categoryIds.map((categoryId) => ({ postId: post.id, categoryId })),
+          });
+        if (tagIds.length)
+          await tx.postTag.createMany({
+            data: tagIds.map((tagId) => ({ postId: post.id, tagId })),
+          });
+        const restoredPublishedAt =
+          typeof snapshot.publishedAt === "string" &&
+          !Number.isNaN(Date.parse(snapshot.publishedAt))
+            ? new Date(snapshot.publishedAt)
+            : null;
+        return tx.post.update({
+          where: { id: post.id },
+          data: {
+            status: ["DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"].includes(
+              String(snapshot.status),
+            )
+              ? (snapshot.status as "DRAFT" | "IN_REVIEW" | "APPROVED" | "PUBLISHED" | "ARCHIVED")
+              : "DRAFT",
+            publishedAt: restoredPublishedAt,
+            featuredImageId,
+            relatedTo: { set: relatedIds.map((id) => ({ id })) },
+          },
         });
-      if (tagIds.length)
-        await tx.postTag.createMany({ data: tagIds.map((tagId) => ({ postId: post.id, tagId })) });
-      const restoredPublishedAt =
-        typeof snapshot.publishedAt === "string" && !Number.isNaN(Date.parse(snapshot.publishedAt))
-          ? new Date(snapshot.publishedAt)
-          : null;
-      return tx.post.update({
-        where: { id: post.id },
-        data: {
-          status: ["DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"].includes(
-            String(snapshot.status),
-          )
-            ? (snapshot.status as "DRAFT" | "IN_REVIEW" | "APPROVED" | "PUBLISHED" | "ARCHIVED")
-            : "DRAFT",
-          publishedAt: restoredPublishedAt,
-          featuredImageId,
-          relatedTo: { set: relatedIds.map((id) => ({ id })) },
-        },
       });
-    });
-    await writeAuditLog({
-      action: restored.status === "PUBLISHED" ? "PUBLISH" : "UPDATE",
-      entityType: "Post",
-      entityId: post.id,
-      userId: user.id,
-     metadata: { operation: "RESTORE_REVISION", revisionId: revision.id, version },
-    });
-    const revalidation = await revalidatePublicWebsite({
-      reason: "article-revision-restored",
-      entityType: "Post",
-      entityId: post.id,
-    });
-    return NextResponse.json({ post: restored, version, revalidation });
+      await writeAuditLog({
+        action: restored.status === "PUBLISHED" ? "PUBLISH" : "UPDATE",
+        entityType: "Post",
+        entityId: post.id,
+        userId: user.id,
+        metadata: { operation: "RESTORE_REVISION", revisionId: revision.id, version },
+      });
+      const revalidation = await revalidatePublicWebsite({
+        reason: "article-revision-restored",
+        entityType: "Post",
+        entityId: post.id,
+      });
+      return NextResponse.json({ post: restored, version, revalidation });
     } catch (error) {
       if ((error as { code?: string })?.code === "P2002")
         return NextResponse.json(

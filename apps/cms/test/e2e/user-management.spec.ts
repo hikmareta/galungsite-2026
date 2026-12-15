@@ -19,7 +19,8 @@ test("Admin and Editor account, user, and permission flows", async ({ page, brow
     await page.getByLabel("Email").fill(email!);
     await page.getByLabel("Password").fill(password!);
     const loginResponse = page.waitForResponse(
-      (response) => response.url().endsWith("/api/auth/login") && response.request().method() === "POST",
+      (response) =>
+        response.url().endsWith("/api/auth/login") && response.request().method() === "POST",
     );
     await page.getByRole("button", { name: "Masuk" }).click();
     expect((await loginResponse).status()).toBe(200);
@@ -30,18 +31,26 @@ test("Admin and Editor account, user, and permission flows", async ({ page, brow
     await page.getByPlaceholder("Email").fill(testEmail);
     await page.getByPlaceholder("Password minimal 12 karakter").fill(initialPassword);
     await page.locator("form.user-form select").first().selectOption({ label: "EDITOR" });
-    const creationResponse = page.waitForResponse((response) => response.url().endsWith("/api/users") && response.request().method() === "POST");
+    const creationResponse = page.waitForResponse(
+      (response) => response.url().endsWith("/api/users") && response.request().method() === "POST",
+    );
     await page.getByRole("button", { name: "Simpan pengguna" }).click();
     const created = await creationResponse;
     expect(created.status()).toBe(201);
     await expect(page.getByRole("heading", { name: "Semua pengguna" })).toBeVisible();
     const usersResponse = await page.request.get("/api/users");
-    const usersData = await usersResponse.json() as { users: { id: string; email: string }[] };
+    const usersData = (await usersResponse.json()) as { users: { id: string; email: string }[] };
     testUserId = usersData.users.find((user) => user.email === testEmail)?.id;
     expect(testUserId).toBeTruthy();
 
-    const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
-    expect(dimensions.content, `users page horizontal overflow: ${JSON.stringify(dimensions)}`).toBeLessThanOrEqual(dimensions.viewport);
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(
+      dimensions.content,
+      `users page horizontal overflow: ${JSON.stringify(dimensions)}`,
+    ).toBeLessThanOrEqual(dimensions.viewport);
     const row = page.getByTestId(`user-row-${testUserId}`);
     await expect(row).toBeVisible();
 
@@ -63,8 +72,16 @@ test("Admin and Editor account, user, and permission flows", async ({ page, brow
     await editorPage.getByLabel("Password").fill(initialPassword);
     await editorPage.getByRole("button", { name: "Masuk" }).click();
     await expect(editorPage).toHaveURL("/");
-    await expect(editorPage.getByRole("navigation", { name: "Navigasi utama" }).getByRole("link", { name: "Users" })).toHaveCount(0);
-    await expect(editorPage.getByRole("navigation", { name: "Navigasi utama" }).getByRole("link", { name: "Roles" })).toHaveCount(0);
+    await expect(
+      editorPage
+        .getByRole("navigation", { name: "Navigasi utama" })
+        .getByRole("link", { name: "Users" }),
+    ).toHaveCount(0);
+    await expect(
+      editorPage
+        .getByRole("navigation", { name: "Navigasi utama" })
+        .getByRole("link", { name: "Roles" }),
+    ).toHaveCount(0);
 
     const deniedUsers = await editorPage.request.get("/api/users");
     expect(deniedUsers.status()).toBe(403);

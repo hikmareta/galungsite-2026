@@ -109,9 +109,7 @@ export async function PortfolioDetailPage({ params }: Props) {
         />
         <section className="page-section portfolio-detail-hero">
           <nav className="article-breadcrumb" aria-label="Breadcrumb">
-            <a href={localizedPath(locale, "/portfolio")}>
-              {isId ? "Portfolio" : "Portfolio"}
-            </a>
+            <a href={localizedPath(locale, "/portfolio")}>{isId ? "Portfolio" : "Portfolio"}</a>
             <span aria-hidden="true">/</span>
             <span>{translation.title}</span>
           </nav>

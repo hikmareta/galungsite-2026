@@ -17,9 +17,6 @@ export default function IndonesianArticlesPage({
   searchParams: Promise<{ category?: string; tag?: string; q?: string; page?: string }>;
 }) {
   return (
-    <LocalizedArticlesPage
-      params={Promise.resolve({ locale: "id" })}
-      searchParams={searchParams}
-    />
+    <LocalizedArticlesPage params={Promise.resolve({ locale: "id" })} searchParams={searchParams} />
   );
 }

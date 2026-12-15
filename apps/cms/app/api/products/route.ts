@@ -65,10 +65,7 @@ function validTranslations(value: unknown): value is Array<Record<string, unknow
       if (typeof translation[key] === "string" && (translation[key] as string).length > max)
         return false;
     }
-    if (
-      translation.isPublished !== undefined &&
-      typeof translation.isPublished !== "boolean"
-    )
+    if (translation.isPublished !== undefined && typeof translation.isPublished !== "boolean")
       return false;
     if (
       !validList(translation.features) ||

@@ -14,7 +14,11 @@ async function signIn(page: import("@playwright/test").Page, email: string, pass
   await page.goto("/dashboard");
 }
 
-test("draft preview, publication audit, navigation validation, and Admin/Editor permissions", async ({ page, browser, request }) => {
+test("draft preview, publication audit, navigation validation, and Admin/Editor permissions", async ({
+  page,
+  browser,
+  request,
+}) => {
   test.setTimeout(120_000);
   expect(adminEmail).toBeTruthy();
   expect(adminPassword).toBeTruthy();
@@ -35,22 +39,35 @@ test("draft preview, publication audit, navigation validation, and Admin/Editor 
     await signIn(page, adminEmail!, adminPassword!);
     await page.goto("/pages");
     const pageResponse = await page.request.post("/api/pages", {
-      data: { key: pageKey, title: "Draft preview awal", slug, locale: "id", sections: [{ type: "hero", data: { heading: "Draft versi pertama" } }] },
+      data: {
+        key: pageKey,
+        title: "Draft preview awal",
+        slug,
+        locale: "id",
+        sections: [{ type: "hero", data: { heading: "Draft versi pertama" } }],
+      },
     });
     expect(pageResponse.status()).toBe(201);
-    targetPageId = (await pageResponse.json() as { page: { id: string } }).page.id;
+    targetPageId = ((await pageResponse.json()) as { page: { id: string } }).page.id;
 
     await page.goto(`/preview/${targetPageId}?locale=id`, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Draft versi pertama" })).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     const editDraft = await page.request.patch(`/api/pages/${targetPageId}`, {
-      data: { locale: "id", title: "Draft preview terbaru", slug, sections: [{ type: "hero", data: { heading: "Draft versi terbaru" } }] },
+      data: {
+        locale: "id",
+        title: "Draft preview terbaru",
+        slug,
+        sections: [{ type: "hero", data: { heading: "Draft versi terbaru" } }],
+      },
     });
     expect(editDraft.status()).toBe(200);
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Draft versi terbaru" })).toBeVisible();
 
-    const anonymousContext = await browser.newContext({ baseURL: process.env.CMS_BASE_URL ?? "http://localhost:3001" });
+    const anonymousContext = await browser.newContext({
+      baseURL: process.env.CMS_BASE_URL ?? "http://localhost:3001",
+    });
     const anonymous = await anonymousContext.newPage();
     await anonymous.goto(`/preview/${targetPageId}?locale=id`);
     await expect(anonymous).toHaveURL(/\/login$/);
@@ -58,12 +75,21 @@ test("draft preview, publication audit, navigation validation, and Admin/Editor 
 
     await page.goto("/pages");
     const targetRow = page.locator(".page-list-row").filter({ hasText: slug });
-    const publishResponse = page.waitForResponse((response) => response.url().endsWith(`/api/pages/${targetPageId}`) && response.request().method() === "PATCH");
+    const publishResponse = page.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/api/pages/${targetPageId}`) &&
+        response.request().method() === "PATCH",
+    );
     await targetRow.getByLabel("Status").selectOption("PUBLISHED");
     expect((await publishResponse).status()).toBe(200);
-    const publishedAt = (await db.page.findUniqueOrThrow({ where: { id: targetPageId } })).publishedAt;
+    const publishedAt = (await db.page.findUniqueOrThrow({ where: { id: targetPageId } }))
+      .publishedAt;
     expect(publishedAt).toBeTruthy();
-    expect(await db.auditLog.count({ where: { entityType: "Page", entityId: targetPageId, action: "PUBLISH" } })).toBeGreaterThan(0);
+    expect(
+      await db.auditLog.count({
+        where: { entityType: "Page", entityId: targetPageId, action: "PUBLISH" },
+      }),
+    ).toBeGreaterThan(0);
     expect((await request.get(`${webBaseUrl}/id/${slug}`)).status()).toBe(200);
 
     const menuResponse = await page.request.post("/api/navigation", {
@@ -72,33 +98,64 @@ test("draft preview, publication audit, navigation validation, and Admin/Editor 
         name: "Menu uji utama",
         locale: "id",
         items: [
-          { clientId: "child", label: "Submenu eksternal", href: "https://example.org", parentClientId: "parent" },
-          { clientId: "parent", label: "Halaman Galung", href: `/id/${slug}`, parentClientId: null },
+          {
+            clientId: "child",
+            label: "Submenu eksternal",
+            href: "https://example.org",
+            parentClientId: "parent",
+          },
+          {
+            clientId: "parent",
+            label: "Halaman Galung",
+            href: `/id/${slug}`,
+            parentClientId: null,
+          },
         ],
       },
     });
     expect(menuResponse.status()).toBe(201);
-    const menu = (await menuResponse.json() as { menu: { id: string; items: { id: string; locale: string; label: string; parentId: string | null }[] } }).menu;
+    const menu = (
+      (await menuResponse.json()) as {
+        menu: {
+          id: string;
+          items: { id: string; locale: string; label: string; parentId: string | null }[];
+        };
+      }
+    ).menu;
     expect(menu.items).toHaveLength(2);
     const parent = menu.items.find((item) => item.label === "Halaman Galung")!;
     const child = menu.items.find((item) => item.label === "Submenu eksternal")!;
     expect(child.parentId).toBe(parent.id);
     expect(child.locale).toBe("id");
 
-    const invalidTarget = await page.request.patch(`/api/navigation/${child.id}`, { data: { href: "/id/tidak-ada" } });
+    const invalidTarget = await page.request.patch(`/api/navigation/${child.id}`, {
+      data: { href: "/id/tidak-ada" },
+    });
     expect(invalidTarget.status()).toBe(400);
-    const unsafeHref = await page.request.patch(`/api/navigation/${child.id}`, { data: { href: "javascript:alert(1)" } });
+    const unsafeHref = await page.request.patch(`/api/navigation/${child.id}`, {
+      data: { href: "javascript:alert(1)" },
+    });
     expect(unsafeHref.status()).toBe(400);
-    const cycle = await page.request.patch(`/api/navigation/${parent.id}`, { data: { parentId: child.id } });
+    const cycle = await page.request.patch(`/api/navigation/${parent.id}`, {
+      data: { parentId: child.id },
+    });
     expect(cycle.status()).toBe(400);
 
     const englishItems = await page.request.patch("/api/navigation", {
-      data: { id: menu.id, locale: "en", items: [{ clientId: "english-root", label: "English root", href: "https://example.org" }] },
+      data: {
+        id: menu.id,
+        locale: "en",
+        items: [{ clientId: "english-root", label: "English root", href: "https://example.org" }],
+      },
     });
     expect(englishItems.status()).toBe(200);
-    const menuAfterEnglish = (await englishItems.json() as { menu: { items: { id: string; locale: string }[] } }).menu;
+    const menuAfterEnglish = (
+      (await englishItems.json()) as { menu: { items: { id: string; locale: string }[] } }
+    ).menu;
     const englishRoot = menuAfterEnglish.items.find((item) => item.locale === "en")!;
-    const crossLocaleParent = await page.request.patch(`/api/navigation/${child.id}`, { data: { parentId: englishRoot.id } });
+    const crossLocaleParent = await page.request.patch(`/api/navigation/${child.id}`, {
+      data: { parentId: englishRoot.id },
+    });
     expect(crossLocaleParent.status()).toBe(400);
 
     const renderedPage = await request.get(`${webBaseUrl}/id/${slug}`);
@@ -108,16 +165,23 @@ test("draft preview, publication audit, navigation validation, and Admin/Editor 
 
     const rolesResponse = await page.request.get("/api/roles");
     expect(rolesResponse.status()).toBe(200);
-    const rolePayload = await rolesResponse.json() as { roles: { id: string; name: string }[] };
+    const rolePayload = (await rolesResponse.json()) as { roles: { id: string; name: string }[] };
     const editorRole = rolePayload.roles.find((role) => role.name === "EDITOR");
     expect(editorRole).toBeTruthy();
     const createdEditor = await page.request.post("/api/users", {
-      data: { name: "Editor Fase 4", email: editorEmail, password: editorPassword, roleIds: [editorRole!.id] },
+      data: {
+        name: "Editor Fase 4",
+        email: editorEmail,
+        password: editorPassword,
+        roleIds: [editorRole!.id],
+      },
     });
     expect(createdEditor.status()).toBe(201);
-    editorUserId = (await createdEditor.json() as { user: { id: string } }).user.id;
+    editorUserId = ((await createdEditor.json()) as { user: { id: string } }).user.id;
 
-    const editorContext = await browser.newContext({ baseURL: process.env.CMS_BASE_URL ?? "http://localhost:3001" });
+    const editorContext = await browser.newContext({
+      baseURL: process.env.CMS_BASE_URL ?? "http://localhost:3001",
+    });
     const editorPage = await editorContext.newPage();
     await signIn(editorPage, editorEmail, editorPassword);
     await editorPage.goto("/pages");
@@ -130,10 +194,15 @@ test("draft preview, publication audit, navigation validation, and Admin/Editor 
     await expect(editorPage.getByRole("heading", { name: "Draft versi terbaru" })).toBeVisible();
 
     const editorPageResponse = await editorPage.request.post("/api/pages", {
-      data: { key: `editor-page-${suffix}`, title: "Halaman dari Editor", slug: `editor-page-${suffix}`, locale: "id" },
+      data: {
+        key: `editor-page-${suffix}`,
+        title: "Halaman dari Editor",
+        slug: `editor-page-${suffix}`,
+        locale: "id",
+      },
     });
     expect(editorPageResponse.status()).toBe(201);
-    editorPageId = (await editorPageResponse.json() as { page: { id: string } }).page.id;
+    editorPageId = ((await editorPageResponse.json()) as { page: { id: string } }).page.id;
     const editorMenu = await editorPage.request.post("/api/navigation", {
       data: { key: editorMenuKey, name: "Menu Editor", locale: "id", items: [] },
     });
@@ -141,11 +210,25 @@ test("draft preview, publication audit, navigation validation, and Admin/Editor 
     await editorContext.close();
 
     await page.goto("/pages");
-    const unpublishResponse = page.waitForResponse((response) => response.url().endsWith(`/api/pages/${targetPageId}`) && response.request().method() === "PATCH");
-    await page.locator(".page-list-row").filter({ hasText: slug }).getByLabel("Status").selectOption("DRAFT");
+    const unpublishResponse = page.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/api/pages/${targetPageId}`) &&
+        response.request().method() === "PATCH",
+    );
+    await page
+      .locator(".page-list-row")
+      .filter({ hasText: slug })
+      .getByLabel("Status")
+      .selectOption("DRAFT");
     expect((await unpublishResponse).status()).toBe(200);
-    expect((await db.page.findUniqueOrThrow({ where: { id: targetPageId } })).publishedAt?.getTime()).toBe(publishedAt?.getTime());
-    expect(await db.auditLog.count({ where: { entityType: "Page", entityId: targetPageId, action: "UPDATE" } })).toBeGreaterThan(0);
+    expect(
+      (await db.page.findUniqueOrThrow({ where: { id: targetPageId } })).publishedAt?.getTime(),
+    ).toBe(publishedAt?.getTime());
+    expect(
+      await db.auditLog.count({
+        where: { entityType: "Page", entityId: targetPageId, action: "UPDATE" },
+      }),
+    ).toBeGreaterThan(0);
     const unpublishedPublic = await request.get(`${webBaseUrl}/id/${slug}`);
     const unpublishedHtml = await unpublishedPublic.text();
     expect(unpublishedHtml).not.toContain("Draft versi terbaru");
@@ -161,7 +244,10 @@ test("draft preview, publication audit, navigation validation, and Admin/Editor 
       await db.contentRevision.deleteMany({ where: { entityType: "Page", entityId: id } });
       await db.page.deleteMany({ where: { id } });
     }
-    const menus = await db.menu.findMany({ where: { key: { in: menuKeys } }, select: { id: true } });
+    const menus = await db.menu.findMany({
+      where: { key: { in: menuKeys } },
+      select: { id: true },
+    });
     for (const menu of menus) {
       await db.auditLog.deleteMany({ where: { entityType: "Menu", entityId: menu.id } });
       await db.menu.delete({ where: { id: menu.id } });

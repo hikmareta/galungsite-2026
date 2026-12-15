@@ -6,7 +6,11 @@ import "./admin-editorial.css";
 import "./design-system.css";
 
 const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
-const playfair = Playfair_Display({ subsets: ["latin"], display: "swap", variable: "--font-serif" });
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-serif",
+});
 
 export const metadata: Metadata = {
   title: { default: "Galung CMS", template: "%s | Galung CMS" },

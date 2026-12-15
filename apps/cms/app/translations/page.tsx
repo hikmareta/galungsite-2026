@@ -33,32 +33,36 @@ export default async function TranslationsPage() {
   const [pages, articles, products, portfolio] = await Promise.all([
     db.page.findMany({
       orderBy: { updatedAt: "desc" },
-       select: { id: true, key: true, translations: { select: { locale: true, isPublished: true } } },
+      select: {
+        id: true,
+        key: true,
+        translations: { select: { locale: true, isPublished: true } },
+      },
     }),
     db.post.findMany({
       orderBy: { updatedAt: "desc" },
       select: {
         id: true,
-         translations: {
-           select: { locale: true, title: true, isPublished: true },
-           orderBy: { locale: "asc" },
-         },
+        translations: {
+          select: { locale: true, title: true, isPublished: true },
+          orderBy: { locale: "asc" },
+        },
       },
     }),
     db.product.findMany({
       orderBy: { updatedAt: "desc" },
-       select: {
-         id: true,
-         key: true,
-         translations: { select: { locale: true, title: true, isPublished: true } },
-       },
+      select: {
+        id: true,
+        key: true,
+        translations: { select: { locale: true, title: true, isPublished: true } },
+      },
     }),
     db.portfolioProject.findMany({
       orderBy: { updatedAt: "desc" },
-       select: {
-         id: true,
-         translations: { select: { locale: true, title: true, isPublished: true } },
-       },
+      select: {
+        id: true,
+        translations: { select: { locale: true, title: true, isPublished: true } },
+      },
     }),
   ]);
 
@@ -67,10 +71,10 @@ export default async function TranslationsPage() {
       pages.map((record) => ({
         id: record.id,
         label: record.key,
-         locales: record.translations.map((item) => item.locale),
-         publishedLocales: record.translations
-           .filter((item) => item.isPublished)
-           .map((item) => item.locale),
+        locales: record.translations.map((item) => item.locale),
+        publishedLocales: record.translations
+          .filter((item) => item.isPublished)
+          .map((item) => item.locale),
       })),
       "Halaman",
       "/pages",
@@ -82,10 +86,10 @@ export default async function TranslationsPage() {
           record.translations.find((item) => item.locale === "id")?.title ??
           record.translations[0]?.title ??
           "Artikel tanpa judul",
-         locales: record.translations.map((item) => item.locale),
-         publishedLocales: record.translations
-           .filter((item) => item.isPublished)
-           .map((item) => item.locale),
+        locales: record.translations.map((item) => item.locale),
+        publishedLocales: record.translations
+          .filter((item) => item.isPublished)
+          .map((item) => item.locale),
       })),
       "Berita",
       "/articles",
@@ -94,10 +98,10 @@ export default async function TranslationsPage() {
       products.map((record) => ({
         id: record.id,
         label: record.translations.find((item) => item.locale === "id")?.title ?? record.key,
-         locales: record.translations.map((item) => item.locale),
-         publishedLocales: record.translations
-           .filter((item) => item.isPublished)
-           .map((item) => item.locale),
+        locales: record.translations.map((item) => item.locale),
+        publishedLocales: record.translations
+          .filter((item) => item.isPublished)
+          .map((item) => item.locale),
       })),
       "Produk",
       "/products",
@@ -109,10 +113,10 @@ export default async function TranslationsPage() {
           record.translations.find((item) => item.locale === "id")?.title ??
           record.translations[0]?.title ??
           "Project tanpa judul",
-         locales: record.translations.map((item) => item.locale),
-         publishedLocales: record.translations
-           .filter((item) => item.isPublished)
-           .map((item) => item.locale),
+        locales: record.translations.map((item) => item.locale),
+        publishedLocales: record.translations
+          .filter((item) => item.isPublished)
+          .map((item) => item.locale),
       })),
       "Portfolio",
       "/portfolio",

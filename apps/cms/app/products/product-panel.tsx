@@ -124,9 +124,11 @@ export function ProductPanel({
       key,
       status,
       featuredImageId: imageId || null,
-       translations: (["id", "en"] as const)
-         .map((locale) => translations[locale])
-         .map((translation) => (canPublish ? translation : { ...translation, isPublished: undefined }))
+      translations: (["id", "en"] as const)
+        .map((locale) => translations[locale])
+        .map((translation) =>
+          canPublish ? translation : { ...translation, isPublished: undefined },
+        )
         .filter((translation) => translation.title.trim() && translation.slug.trim()),
     };
     try {
@@ -143,7 +145,7 @@ export function ProductPanel({
       );
       setActive(saved);
       setShowEditor(true);
-       setMessage(publicSaveFeedback(data, "Produk tersimpan."));
+      setMessage(publicSaveFeedback(data, "Produk tersimpan."));
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
     } finally {

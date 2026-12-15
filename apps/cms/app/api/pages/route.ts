@@ -85,13 +85,11 @@ export async function POST(request: Request) {
             locale,
             title: body.title.trim(),
             slug,
-             description:
-               typeof body.description === "string" ? body.description.trim() || null : null,
-             seoTitle: typeof body.seoTitle === "string" ? body.seoTitle.trim() || null : null,
-             seoDescription:
-               typeof body.seoDescription === "string"
-                 ? body.seoDescription.trim() || null
-                 : null,
+            description:
+              typeof body.description === "string" ? body.description.trim() || null : null,
+            seoTitle: typeof body.seoTitle === "string" ? body.seoTitle.trim() || null : null,
+            seoDescription:
+              typeof body.seoDescription === "string" ? body.seoDescription.trim() || null : null,
             isPublished: body.isPublished === true,
             sections: sections.data as Prisma.InputJsonValue,
           },

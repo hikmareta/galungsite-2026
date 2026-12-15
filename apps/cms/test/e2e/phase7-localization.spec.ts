@@ -170,10 +170,7 @@ test("bilingual publishing and crawler metadata after migration 0012", async ({
     });
     expect(unpublishedEnglishArticle.response.status()).toBe(200);
     expect((await html(request, `/articles/${articleIdSlug}`)).response.status()).toBe(200);
-    const unpublishedEnglishArticleResponse = await html(
-      request,
-      `/en/articles/${articleEnSlug}`,
-    );
+    const unpublishedEnglishArticleResponse = await html(request, `/en/articles/${articleEnSlug}`);
     expectUnavailable(unpublishedEnglishArticleResponse.text, `English Article ${suffix}`);
 
     const publishedEnglishArticle = await cmsApi(page, `/api/articles/${articleId}`, "PATCH", {

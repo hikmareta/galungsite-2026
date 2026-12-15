@@ -267,9 +267,7 @@ export async function PATCH(request: Request, context: Context) {
               ...(typeof body.seoDescription === "string"
                 ? { seoDescription: body.seoDescription.trim().slice(0, 320) || null }
                 : {}),
-              ...(typeof body.isPublished === "boolean"
-                ? { isPublished: body.isPublished }
-                : {}),
+              ...(typeof body.isPublished === "boolean" ? { isPublished: body.isPublished } : {}),
             },
           });
         }

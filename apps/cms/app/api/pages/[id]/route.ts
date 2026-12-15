@@ -153,57 +153,57 @@ export async function PATCH(request: Request, context: Context) {
         });
       }
       const status = updatingStatus ? body.status : page.status;
-      const translated = updatingContent || updatingPublication
-        ? await tx.pageTranslation.upsert({
-            where: { pageId_locale: { pageId: id, locale } },
-            create: {
-              pageId: id,
-              locale,
-              title: title!,
-              slug: slug!,
-              description:
-                body.description === null
-                  ? null
-                  : typeof body.description === "string"
-                    ? body.description.trim() || null
+      const translated =
+        updatingContent || updatingPublication
+          ? await tx.pageTranslation.upsert({
+              where: { pageId_locale: { pageId: id, locale } },
+              create: {
+                pageId: id,
+                locale,
+                title: title!,
+                slug: slug!,
+                description:
+                  body.description === null
+                    ? null
+                    : typeof body.description === "string"
+                      ? body.description.trim() || null
+                      : null,
+                seoTitle: typeof body.seoTitle === "string" ? body.seoTitle.trim() || null : null,
+                seoDescription:
+                  typeof body.seoDescription === "string"
+                    ? body.seoDescription.trim() || null
                     : null,
-              seoTitle:
-                typeof body.seoTitle === "string" ? body.seoTitle.trim() || null : null,
-              seoDescription:
-                typeof body.seoDescription === "string"
-                  ? body.seoDescription.trim() || null
-                  : null,
-              isPublished:
-                typeof body.isPublished === "boolean"
-                  ? body.isPublished
-                  : page.status === "PUBLISHED",
-              sections: (candidate?.success ? candidate.data : []) as Prisma.InputJsonValue,
-            },
-            update: {
-              title: title!,
-              slug: slug!,
-              ...(body.description === null
-                ? { description: null }
-                : typeof body.description === "string"
-                  ? { description: body.description.trim() || null }
+                isPublished:
+                  typeof body.isPublished === "boolean"
+                    ? body.isPublished
+                    : page.status === "PUBLISHED",
+                sections: (candidate?.success ? candidate.data : []) as Prisma.InputJsonValue,
+              },
+              update: {
+                title: title!,
+                slug: slug!,
+                ...(body.description === null
+                  ? { description: null }
+                  : typeof body.description === "string"
+                    ? { description: body.description.trim() || null }
+                    : {}),
+                ...(body.seoTitle === null
+                  ? { seoTitle: null }
+                  : typeof body.seoTitle === "string"
+                    ? { seoTitle: body.seoTitle.trim() || null }
+                    : {}),
+                ...(body.seoDescription === null
+                  ? { seoDescription: null }
+                  : typeof body.seoDescription === "string"
+                    ? { seoDescription: body.seoDescription.trim() || null }
+                    : {}),
+                ...(typeof body.isPublished === "boolean" ? { isPublished: body.isPublished } : {}),
+                ...(candidate?.success
+                  ? { sections: candidate.data as Prisma.InputJsonValue }
                   : {}),
-              ...(body.seoTitle === null
-                ? { seoTitle: null }
-                : typeof body.seoTitle === "string"
-                  ? { seoTitle: body.seoTitle.trim() || null }
-                  : {}),
-              ...(body.seoDescription === null
-                ? { seoDescription: null }
-                : typeof body.seoDescription === "string"
-                  ? { seoDescription: body.seoDescription.trim() || null }
-                  : {}),
-              ...(typeof body.isPublished === "boolean"
-                ? { isPublished: body.isPublished }
-                : {}),
-              ...(candidate?.success ? { sections: candidate.data as Prisma.InputJsonValue } : {}),
-            },
-          })
-        : null;
+              },
+            })
+          : null;
       const publishedAt =
         status === "PUBLISHED" && page.status !== "PUBLISHED" ? new Date() : page.publishedAt;
       if (updatingStatus) {

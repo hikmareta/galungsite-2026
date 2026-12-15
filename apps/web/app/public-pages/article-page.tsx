@@ -105,7 +105,15 @@ export async function LocalizedArticlePage({ params }: Props) {
             mainEntityOfPage: `https://galung.id${path}`,
           }}
         />
-        <nav className="article-breadcrumb" aria-label="Breadcrumb"><a href={localizedPath(locale)}>{locale === "en" ? "Home" : "Beranda"}</a><span aria-hidden="true">/</span><a href={localizedPath(locale, "/articles")}>{locale === "en" ? "Articles" : "Artikel"}</a><span aria-hidden="true">/</span><span>{article.title}</span></nav>
+        <nav className="article-breadcrumb" aria-label="Breadcrumb">
+          <a href={localizedPath(locale)}>{locale === "en" ? "Home" : "Beranda"}</a>
+          <span aria-hidden="true">/</span>
+          <a href={localizedPath(locale, "/articles")}>
+            {locale === "en" ? "Articles" : "Artikel"}
+          </a>
+          <span aria-hidden="true">/</span>
+          <span>{article.title}</span>
+        </nav>
         <p className="page-eyebrow">
           {article.post.categories.map(({ category }) => category.name).join(" · ") ||
             (locale === "id" ? "ARTIKEL GALUNG" : "GALUNG ARTICLE")}
@@ -141,7 +149,7 @@ export async function LocalizedArticlePage({ params }: Props) {
               <a
                 className="tag-chip"
                 key={tag.id}
-                  href={`${localizedPath(locale, "/articles")}?tag=${encodeURIComponent(tag.slug)}`}
+                href={`${localizedPath(locale, "/articles")}?tag=${encodeURIComponent(tag.slug)}`}
               >
                 {tag.name}
               </a>
