@@ -1,0 +1,27 @@
+.rich-toolbar select {
+  max-width: 220px;
+  min-width: 150px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+.revision-snapshot {
+  max-width: min(65vw, 720px);
+  max-height: 280px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 7px;
+  background: #f4f7f7;
+  color: #29424d;
+  font-size: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.private-file-choice input {
+  width: auto;
+  accent-color: var(--teal);
+}

@@ -4,10 +4,19 @@
 `NEXT_PUBLIC_CONTACT_EMAIL` mengisi tautan email kontak pada halaman pengumuman;
 atur nilainya di environment kedua aplikasi web dan CMS agar tombol kontak aktif.
 `DATABASE_URL` adalah server-only dan berisi connection string PostgreSQL.
+`DATABASE_POOL_MAX` membatasi koneksi `pg` per process; default-nya `2` dan
+nilai yang diterima `1` sampai `10`. Pertahankan nilai kecil ketika memakai
+Supabase Session Pooler agar beberapa serverless instance tidak menghabiskan
+seluruh client connection pool.
 
 Session authentication menggunakan cookie server-side dan tidak memerlukan secret
 tambahan pada fase ini. `DATABASE_URL` wajib tersedia untuk server CMS, website
 publik, dan Prisma CLI.
+
+`WEB_REVALIDATION_SECRET` harus berupa random secret minimal 32 karakter dan
+diatur dengan nilai yang sama di server CMS dan website. CMS mengirim
+permintaan revalidation terautentikasi setelah perubahan konten atau navigasi.
+Website menolak permintaan tanpa bearer secret yang cocok.
 
 `DATABASE_URL` tidak boleh digunakan dalam Client Component atau diberi prefix
 `NEXT_PUBLIC_`. Secret autentikasi, object storage, webhook, dan preview token
@@ -29,6 +38,25 @@ SUPABASE_PRIVATE_MEDIA_BUCKET="private-media"
 `SUPABASE_SECRET_KEY` hanya boleh tersedia pada server CMS dan tidak boleh
 memakai prefix `NEXT_PUBLIC_`. Masukkan nilainya langsung melalui Vercel
 Environment Variables.
+
+Upload memiliki validasi statis dan dapat berjalan tanpa ClamAV. Pemeriksaan ini
+menolak format yang tidak diizinkan, signature yang tidak cocok, EICAR, dan PDF
+dengan active content yang terdeteksi; ini tidak menjamin deteksi semua malware.
+PDF selalu disimpan di bucket private sebagai `application/octet-stream`.
+
+Untuk menambah pemindaian antivirus, atur `CLAMAV_HOST` dan `CLAMAV_PORT`
+(default `3310`) ke instance `clamd` berprotokol INSTREAM. Jika `CLAMAV_HOST`
+disetel, scanner menjadi wajib dan upload gagal tertutup jika layanan tak
+terjangkau. `CLAMAV_HOST` adalah hostname/IP tanpa skema URL. Jalankan
+`freshclam` secara teratur, lalu atur `StreamMaxLength` dan `MaxFileSize`
+sekurangnya 10 MB pada `clamd.conf`.
+
+Protokol TCP ClamAV tidak terenkripsi dan tidak memiliki autentikasi. Jangan
+membuka port 3310 ke Internet publik. Hubungkan Vercel ke scanner melalui private
+network/Secure Compute, atau tempatkan TLS/authenticated gateway yang didukung
+client scanner di depannya. Untuk Vercel Static IP, atur egress IP dan allowlist
+di firewall scanner, tetapi gunakan lapisan jaringan privat/TLS karena static IP
+sendiri bukan enkripsi.
 
 Salin `.env.example` untuk development. Environment production diatur melalui
 Vercel, bukan repository.

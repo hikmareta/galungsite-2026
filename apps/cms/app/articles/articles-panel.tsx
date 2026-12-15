@@ -1,0 +1,608 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type Translation = {
+  id: string;
+  locale: "id" | "en";
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  body: unknown;
+  seoTitle: string | null;
+  seoDescription: string | null;
+};
+type Taxon = { id: string; name: string; slug: string };
+type Image = { id: string; filename: string; url: string | null; altText: string | null };
+type Article = {
+  id: string;
+  status: string;
+  publishedAt: string | null;
+  author: { id: string; name: string };
+  translations: Translation[];
+  categories: { category: Taxon }[];
+  tags: { tag: Taxon }[];
+  featuredImage: Image | null;
+  relatedTo: { id: string; translations: { title: string; locale: "id" | "en" }[] }[];
+};
+type Props = {
+  initialArticles: Article[];
+  categories: Taxon[];
+  tags: Taxon[];
+  media: Image[];
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+  canPublish: boolean;
+};
+type Revision = {
+  id: string;
+  version: number;
+  snapshot: unknown;
+  createdAt: string;
+  author: { name: string } | null;
+};
+
+function bodyHtml(body: unknown) {
+  if (typeof body === "string") return body;
+  if (body && typeof body === "object" && "html" in body && typeof body.html === "string")
+    return body.html;
+  return "";
+}
+
+export function ArticlesPanel({
+  initialArticles,
+  categories,
+  tags,
+  media,
+  canCreate,
+  canUpdate,
+  canDelete,
+  canPublish,
+}: Props) {
+  const [articles, setArticles] = useState(initialArticles);
+  const [active, setActive] = useState<Article | null>(null);
+  const [locale, setLocale] = useState<"id" | "en">("id");
+  const [html, setHtml] = useState("");
+  const [message, setMessage] = useState("");
+  const [revisions, setRevisions] = useState<Revision[]>([]);
+  const [revisionMessage, setRevisionMessage] = useState("");
+  const [imageChoice, setImageChoice] = useState("");
+  const editor = useRef<HTMLDivElement>(null);
+  const translation = active?.translations.find((item) => item.locale === locale);
+  const activeArticleId = active?.id;
+  useEffect(() => {
+    if (!activeArticleId || activeArticleId.startsWith("new:")) return;
+    let cancelled = false;
+    fetch(`/api/revisions?entityType=Post&entityId=${encodeURIComponent(activeArticleId)}`)
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled) setRevisions(data.revisions ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setRevisionMessage("Riwayat revisi tidak dapat dimuat.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeArticleId]);
+
+  function edit(article: Article) {
+    setActive(article);
+    const translated =
+      article.translations.find((item) => item.locale === "id") ?? article.translations[0];
+    setLocale(translated?.locale ?? "id");
+    setHtml(bodyHtml(translated?.body));
+    setMessage("");
+  }
+  function toolbar(command: string, value?: string) {
+    editor.current?.focus();
+    document.execCommand(command, false, value);
+  }
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!active) return;
+    const form = new FormData(event.currentTarget);
+    const payload = {
+      locale,
+      title: form.get("title"),
+      slug: form.get("slug"),
+      excerpt: form.get("excerpt"),
+      html: editor.current?.innerHTML ?? html,
+      seoTitle: form.get("seoTitle"),
+      seoDescription: form.get("seoDescription"),
+      featuredImageId: form.get("featuredImageId") || null,
+      categoryIds: form.getAll("categoryIds"),
+      tagIds: form.getAll("tagIds"),
+      relatedIds: form.getAll("relatedIds"),
+      ...(canPublish
+        ? {
+            publishedAt: form.get("publishedAt")
+              ? new Date(String(form.get("publishedAt"))).toISOString()
+              : null,
+          }
+        : {}),
+    };
+    const response = await fetch(
+      active.id.startsWith("new:") ? "/api/articles" : `/api/articles/${active.id}`,
+      {
+        method: active.id.startsWith("new:") ? "POST" : "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    );
+    const data = await response.json();
+    if (!response.ok) return setMessage(data.error ?? "Artikel gagal disimpan.");
+    const article = data.article as Article;
+    setArticles((current) =>
+      active.id.startsWith("new:")
+        ? [article, ...current]
+        : current.map((item) => (item.id === article.id ? article : item)),
+    );
+    setActive(article);
+    setMessage("Perubahan tersimpan. Revisi konten telah dicatat.");
+  }
+  async function changeStatus(article: Article, status: string) {
+    const response = await fetch(`/api/articles/${article.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    const data = await response.json();
+    if (!response.ok) return setMessage(data.error ?? "Status gagal diubah.");
+    setArticles((current) => current.map((item) => (item.id === article.id ? data.article : item)));
+  }
+  async function remove(article: Article) {
+    if (!window.confirm("Hapus artikel ini? Riwayat artikel akan ikut dihapus.")) return;
+    const response = await fetch(`/api/articles/${article.id}`, { method: "DELETE" });
+    const data = await response.json();
+    if (!response.ok) return setMessage(data.error ?? "Artikel gagal dihapus.");
+    setArticles((current) => current.filter((item) => item.id !== article.id));
+    if (active?.id === article.id) setActive(null);
+    setMessage("Artikel dihapus.");
+  }
+  function startArticle() {
+    setActive({
+      id: `new:${crypto.randomUUID()}`,
+      status: "DRAFT",
+      publishedAt: null,
+      author: { id: "", name: "Anda" },
+      translations: [],
+      categories: [],
+      tags: [],
+      featuredImage: null,
+      relatedTo: [],
+    });
+    setLocale("id");
+    setHtml("");
+    setMessage("");
+    setRevisions([]);
+  }
+  return (
+    <>
+      <section className="panel article-list-panel">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">CONTENT</p>
+            <h2>Semua artikel</h2>
+          </div>
+          {canCreate && (
+            <button className="button button-primary" onClick={startArticle}>
+              Artikel baru
+            </button>
+          )}
+        </div>
+        {message && !active && (
+          <p className="form-notice" role="status">
+            {message}
+          </p>
+        )}
+        {articles.length ? (
+          articles.map((article) => {
+            const title =
+              article.translations.find((item) => item.locale === "id")?.title ??
+              article.translations[0]?.title ??
+              "Tanpa judul";
+            return (
+              <div className="list-row article-row" key={article.id}>
+                <span className={`status-dot status-${article.status.toLowerCase()}`} />
+                <div>
+                  <strong>{title}</strong>
+                  <small>
+                    {article.author.name} ·{" "}
+                    {article.categories.map(({ category }) => category.name).join(", ") ||
+                      "Tanpa kategori"}
+                  </small>
+                </div>
+                <span className="badge">{article.status}</span>
+                <div className="article-row-actions">
+                  <button className="text-button" onClick={() => edit(article)}>
+                    Edit
+                  </button>
+                  <a
+                    className="text-button"
+                    href={`/preview/articles/${article.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Preview
+                  </a>
+                  {canPublish && (
+                    <button
+                      className="text-button"
+                      onClick={() =>
+                        void changeStatus(
+                          article,
+                          article.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED",
+                        )
+                      }
+                    >
+                      {article.status === "PUBLISHED" ? "Unpublish" : "Publish"}
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button className="text-button danger" onClick={() => void remove(article)}>
+                      Hapus
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="empty-state">
+            <p>Belum ada artikel.</p>
+            <small>Mulai dengan membuat artikel pertama Galung.</small>
+          </div>
+        )}
+      </section>
+      {active && (
+        <form key={active.id} className="panel article-editor" onSubmit={save}>
+          <div className="page-editor-heading">
+            <div>
+              <p className="eyebrow">ARTICLE EDITOR</p>
+              <h2>{active.id.startsWith("new:") ? "Artikel baru" : "Edit artikel"}</h2>
+            </div>
+            <label>
+              Bahasa
+              <select
+                value={locale}
+                onChange={(event) => {
+                  const next = event.target.value as "id" | "en";
+                  const nextTranslation = active.translations.find((item) => item.locale === next);
+                  setLocale(next);
+                  setHtml(bodyHtml(nextTranslation?.body));
+                }}
+              >
+                <option value="id">Indonesia</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </div>
+          <label className="article-field">
+            Judul
+            <input
+              name="title"
+              key={`${active.id}-${locale}-title`}
+              defaultValue={translation?.title ?? ""}
+              required
+              maxLength={200}
+            />
+          </label>
+          <label className="article-field">
+            Slug
+            <input
+              name="slug"
+              key={`${active.id}-${locale}-slug`}
+              defaultValue={translation?.slug ?? ""}
+              placeholder="otomatis-dari-judul"
+            />
+          </label>
+          <label className="article-field">
+            Ringkasan
+            <textarea
+              name="excerpt"
+              key={`${active.id}-${locale}-excerpt`}
+              defaultValue={translation?.excerpt ?? ""}
+              rows={2}
+              maxLength={500}
+            />
+          </label>
+          <fieldset className="rich-editor">
+            <legend>Konten artikel</legend>
+            <div className="rich-toolbar" aria-label="Format teks">
+              <button
+                type="button"
+                aria-label="Heading 2"
+                onClick={() => toolbar("formatBlock", "h2")}
+              >
+                H2
+              </button>
+              <button
+                type="button"
+                aria-label="Heading 3"
+                onClick={() => toolbar("formatBlock", "h3")}
+              >
+                H3
+              </button>
+              <button
+                type="button"
+                aria-label="Paragraf"
+                onClick={() => toolbar("formatBlock", "p")}
+              >
+                ¶
+              </button>
+              <button type="button" aria-label="Tebal" onClick={() => toolbar("bold")}>
+                <strong>B</strong>
+              </button>
+              <button type="button" aria-label="Miring" onClick={() => toolbar("italic")}>
+                <em>I</em>
+              </button>
+              <button
+                type="button"
+                aria-label="Daftar bernomor"
+                onClick={() => toolbar("insertOrderedList")}
+              >
+                1.
+              </button>
+              <button
+                type="button"
+                aria-label="Daftar bullet"
+                onClick={() => toolbar("insertUnorderedList")}
+              >
+                •
+              </button>
+              <button
+                type="button"
+                aria-label="Kutipan"
+                onClick={() => toolbar("formatBlock", "blockquote")}
+              >
+                “ ”
+              </button>
+              <button
+                type="button"
+                aria-label="Tambahkan tautan"
+                onClick={() => {
+                  const url = window.prompt("URL tautan (https:// atau mailto:)");
+                  if (url && /^(https?:\/\/|mailto:)/i.test(url)) toolbar("createLink", url);
+                }}
+              >
+                Tautan
+              </button>
+              <select
+                aria-label="Pilih gambar dari Media Library"
+                value={imageChoice}
+                onChange={(event) => setImageChoice(event.target.value)}
+              >
+                <option value="">Pilih gambar…</option>
+                {media.map((image) => (
+                  <option value={image.id} key={image.id}>
+                    {image.altText || image.filename}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                aria-label="Tambahkan gambar dengan caption"
+                onClick={() => {
+                  const selectedImage = media.find((image) => image.id === imageChoice);
+                  if (!selectedImage?.url)
+                    return setMessage("Pilih gambar publik dari Media Library terlebih dahulu.");
+                  const alt = window.prompt("Alt text gambar", "") ?? "";
+                  const caption = window.prompt("Caption gambar (opsional)", "") ?? "";
+                  const escape = (value: string) =>
+                    value.replace(
+                      /[&<>"']/g,
+                      (char) =>
+                        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+                          char
+                        ]!,
+                    );
+                  document.execCommand(
+                    "insertHTML",
+                    false,
+                    `<figure><img src="${escape(selectedImage.url)}" alt="${escape(alt || selectedImage.altText || "")}">${caption ? `<figcaption>${escape(caption)}</figcaption>` : ""}</figure>`,
+                  );
+                }}
+              >
+                Gambar
+              </button>
+            </div>
+            <div
+              key={`${active.id}-${locale}`}
+              ref={editor}
+              className="rich-content"
+              contentEditable
+              suppressContentEditableWarning
+              role="textbox"
+              aria-label="Konten artikel"
+              aria-multiline="true"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+          </fieldset>
+          <div className="article-meta-grid">
+            <label className="article-field">
+              Featured image
+              <select name="featuredImageId" defaultValue={active.featuredImage?.id ?? ""}>
+                <option value="">Tanpa gambar utama</option>
+                {media.map((image) => (
+                  <option value={image.id} key={image.id}>
+                    {image.altText || image.filename}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <fieldset className="article-choice">
+              <legend>Kategori</legend>
+              {categories.length ? (
+                categories.map((category) => (
+                  <label key={category.id}>
+                    <input
+                      type="checkbox"
+                      name="categoryIds"
+                      value={category.id}
+                      defaultChecked={active.categories.some(
+                        ({ category: selected }) => selected.id === category.id,
+                      )}
+                    />
+                    {category.name}
+                  </label>
+                ))
+              ) : (
+                <small>Buat kategori di Taxonomy.</small>
+              )}
+            </fieldset>
+            <fieldset className="article-choice">
+              <legend>Tag</legend>
+              {tags.length ? (
+                tags.map((tag) => (
+                  <label key={tag.id}>
+                    <input
+                      type="checkbox"
+                      name="tagIds"
+                      value={tag.id}
+                      defaultChecked={active.tags.some(
+                        ({ tag: selected }) => selected.id === tag.id,
+                      )}
+                    />
+                    {tag.name}
+                  </label>
+                ))
+              ) : (
+                <small>Buat tag di Taxonomy.</small>
+              )}
+            </fieldset>
+            <fieldset className="article-choice">
+              <legend>Artikel terkait</legend>
+              {articles.filter((article) => article.id !== active.id).length ? (
+                articles
+                  .filter((article) => article.id !== active.id)
+                  .map((article) => (
+                    <label key={article.id}>
+                      <input
+                        type="checkbox"
+                        name="relatedIds"
+                        value={article.id}
+                        defaultChecked={active.relatedTo.some(({ id }) => id === article.id)}
+                      />
+                      {article.translations.find((item) => item.locale === locale)?.title ??
+                        article.translations[0]?.title ??
+                        "Tanpa judul"}
+                    </label>
+                  ))
+              ) : (
+                <small>Artikel terkait akan tersedia setelah ada artikel lain.</small>
+              )}
+            </fieldset>
+          </div>
+          <label className="article-field">
+            Tanggal publikasi
+            <input
+              name="publishedAt"
+              type="datetime-local"
+              disabled={!canPublish}
+              key={`${active.id}-publishedAt`}
+              defaultValue={
+                active.publishedAt ? new Date(active.publishedAt).toISOString().slice(0, 16) : ""
+              }
+            />
+          </label>
+          <details className="article-seo">
+            <summary>SEO</summary>
+            <label className="article-field">
+              SEO title
+              <input name="seoTitle" defaultValue={translation?.seoTitle ?? ""} maxLength={200} />
+            </label>
+            <label className="article-field">
+              SEO description
+              <textarea
+                name="seoDescription"
+                defaultValue={translation?.seoDescription ?? ""}
+                rows={2}
+                maxLength={320}
+              />
+            </label>
+          </details>
+          {message && (
+            <p className="form-notice" role="status">
+              {message}
+            </p>
+          )}
+          {!active.id.startsWith("new:") && (
+            <details className="revision-history">
+              <summary>Riwayat konten ({revisions.length})</summary>
+              {revisionMessage && <p role="status">{revisionMessage}</p>}
+              {revisions.map((revision) => {
+                const snapshot = revision.snapshot as {
+                  locale?: string;
+                  translation?: { title?: string; excerpt?: string | null };
+                  status?: string;
+                };
+                return (
+                  <div className="revision-row" key={revision.id}>
+                    <div>
+                      <strong>
+                        Revisi {revision.version}: {snapshot.translation?.title ?? "Konten artikel"}
+                      </strong>
+                      <small>
+                        {revision.author?.name ?? "Pengguna nonaktif"} ·{" "}
+                        {new Date(revision.createdAt).toLocaleString("id-ID")} ·{" "}
+                        {snapshot.locale ?? "id"} · {snapshot.status ?? "DRAFT"}
+                      </small>
+                    </div>
+                    <details>
+                      <summary>Tinjau snapshot</summary>
+                      <pre className="revision-snapshot">{JSON.stringify(snapshot, null, 2)}</pre>
+                    </details>
+                    {canUpdate && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={async () => {
+                          if (
+                            !window.confirm(
+                              `Pulihkan revisi ${revision.version}? Perubahan saat ini akan tersimpan sebagai revisi baru.`,
+                            )
+                          )
+                            return;
+                          const response = await fetch("/api/revisions", {
+                            method: "POST",
+                            headers: { "content-type": "application/json" },
+                            body: JSON.stringify({
+                              entityType: "Post",
+                              entityId: active.id,
+                              revisionId: revision.id,
+                            }),
+                          });
+                          const data = await response.json();
+                          if (!response.ok)
+                            return setRevisionMessage(data.error ?? "Revisi gagal dipulihkan.");
+                          window.location.reload();
+                        }}
+                      >
+                        Pulihkan
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </details>
+          )}
+          <div className="page-editor-footer">
+            <span>
+              Penulis: {active.author.name} · Status: {active.status}
+            </span>
+            <div>
+              <button type="button" className="button" onClick={() => setActive(null)}>
+                Tutup
+              </button>{" "}
+              <button className="button button-primary" disabled={!canCreate && !canUpdate}>
+                {active.id.startsWith("new:") ? "Buat draft" : "Simpan perubahan"}
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
+    </>
+  );
+}

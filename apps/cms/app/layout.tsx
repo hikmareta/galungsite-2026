@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import "./editorial.css";
+import "./admin-editorial.css";
+import "./design-system.css";
 
 const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
 const playfair = Playfair_Display({ subsets: ["latin"], display: "swap", variable: "--font-serif" });

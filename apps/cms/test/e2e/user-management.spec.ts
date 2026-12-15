@@ -18,8 +18,12 @@ test("Admin and Editor account, user, and permission flows", async ({ page, brow
     await page.goto("/login");
     await page.getByLabel("Email").fill(email!);
     await page.getByLabel("Password").fill(password!);
+    const loginResponse = page.waitForResponse(
+      (response) => response.url().endsWith("/api/auth/login") && response.request().method() === "POST",
+    );
     await page.getByRole("button", { name: "Masuk" }).click();
-    await expect(page).toHaveURL("/");
+    expect((await loginResponse).status()).toBe(200);
+    await expect(page).toHaveURL("/dashboard");
     await page.goto("/users");
     await page.getByRole("button", { name: /Tambah pengguna/ }).click();
     await page.getByPlaceholder("Nama lengkap").fill("Phase 3 UI Test");

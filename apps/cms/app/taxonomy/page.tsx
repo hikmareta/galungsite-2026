@@ -12,5 +12,18 @@ export default async function TaxonomyPage() {
     db.category.findMany({ orderBy: { name: "asc" } }),
     db.tag.findMany({ orderBy: { name: "asc" } }),
   ]);
-  return <CmsShell user={user} title="Taxonomy" breadcrumb="Taxonomy"><p className="eyebrow">CONTENT STRUCTURE</p><h1>Kategori & tag</h1><p className="muted">Kelola pengelompokan artikel Galung.</p><TaxonomyPanel initialCategories={categories} initialTags={tags} canCreate={hasPermission(user, "content.create")} /></CmsShell>;
+  return (
+    <CmsShell user={user} title="Taxonomy" breadcrumb="Taxonomy">
+      <p className="eyebrow">CONTENT STRUCTURE</p>
+      <h1>Kategori & tag</h1>
+      <p className="muted">Kelola pengelompokan artikel Galung.</p>
+      <TaxonomyPanel
+        initialCategories={categories}
+        initialTags={tags}
+        canCreate={hasPermission(user, "content.create")}
+        canUpdate={hasPermission(user, "content.update")}
+        canDelete={hasPermission(user, "content.delete")}
+      />
+    </CmsShell>
+  );
 }

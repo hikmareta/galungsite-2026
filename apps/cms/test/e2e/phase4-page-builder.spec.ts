@@ -56,8 +56,15 @@ test("page CRUD, bilingual slug scope, section persistence, preview and public r
     await expect(page.locator("fieldset.section-card legend").first()).toHaveText("Rich Text");
     const builderWidth = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
     expect(builderWidth.content).toBeLessThanOrEqual(builderWidth.viewport);
+    const saveResponse = page.waitForResponse(
+      (response) =>
+        response.url().endsWith(`/api/pages/${pageId}`) && response.request().method() === "PATCH",
+    );
     await page.getByRole("button", { name: "Simpan halaman" }).click();
-    await expect(page.locator(".form-notice")).toContainText("Tersimpan sebagai revisi");
+    expect((await saveResponse).status()).toBe(200);
+    await expect(page.locator(".form-notice")).toContainText("Tersimpan sebagai revisi", {
+      timeout: 30_000,
+    });
 
     const createdResponse = await page.request.get("/api/pages");
     expect(createdResponse.ok()).toBeTruthy();

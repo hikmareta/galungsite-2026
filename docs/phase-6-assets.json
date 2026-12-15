@@ -1,0 +1,146 @@
+{
+  "project": "Galung",
+  "createdAt": "2026-12-14",
+  "policy": {
+    "generatedPeopleAreReal": false,
+    "publicationStatus": "illustrative-review-assets",
+    "notes": "Generated people and event imagery are visual illustrations. They are not evidence of real Galung users, creators, customers, performances, or community events."
+  },
+  "assets": [
+    {
+      "path": "apps/web/public/images/hero/galung-hero-main.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "Public hero visual review",
+      "alt": "Angklung players rehearsing together in a warm outdoor setting"
+    },
+    {
+      "path": "apps/web/public/images/about/galung-about-community.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "About page visual review",
+      "alt": "A group learning and playing angklung together"
+    },
+    {
+      "path": "apps/web/public/images/products/galung-product-laptop.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "Product visual review",
+      "alt": "Laptop displaying an abstract green rhythm visualization"
+    },
+    {
+      "path": "apps/web/public/images/portfolio/portfolio-angklung-ensemble.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "Portfolio visual review",
+      "alt": "Illustrative angklung ensemble performing on stage"
+    },
+    {
+      "path": "apps/web/public/images/portfolio/portfolio-music-education.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "Portfolio visual review",
+      "alt": "Illustrative students learning angklung in a workshop"
+    },
+    {
+      "path": "apps/web/public/images/portfolio/portfolio-inclusive-performance.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "Portfolio visual review",
+      "alt": "Illustrative inclusive angklung performance with a conductor"
+    },
+    {
+      "path": "apps/web/public/images/portfolio/portfolio-community-collaboration.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "Portfolio visual review",
+      "alt": "Illustrative community collaborating around angklung instruments"
+    },
+    {
+      "path": "apps/web/public/images/news/news-cultural-event.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "News visual review",
+      "alt": "Illustrative angklung cultural education performance"
+    },
+    {
+      "path": "apps/web/public/images/news/news-product-development.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "News visual review",
+      "alt": "Illustrative creative technology team reviewing abstract music visuals"
+    },
+    {
+      "path": "apps/web/public/images/news/news-community-workshop.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "News visual review",
+      "alt": "Illustrative community angklung workshop"
+    },
+    {
+      "path": "apps/web/public/images/tutorials/tutorial-how-to-play.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "illustrative",
+      "usage": "Tutorial visual review",
+      "alt": "Hands holding a bamboo angklung instrument"
+    },
+    {
+      "path": "apps/web/public/images/creator/galung-creator-profile-placeholder.webp",
+      "source": "OpenAI image generation",
+      "sourceType": "AI-generated",
+      "license": "Generated for this Galung project; no third-party stock asset used.",
+      "status": "fictional-placeholder",
+      "usage": "Creator profile layout preview only",
+      "alt": "Fictional illustrative portrait placeholder; not a real Galung creator"
+    },
+    {
+      "path": "apps/web/public/images/botanical/botanical-left.svg",
+      "source": "Hand-authored in the Galung repository",
+      "sourceType": "Original SVG",
+      "license": "Original project asset; no third-party asset used.",
+      "status": "decorative",
+      "usage": "Decorative section detail",
+      "alt": ""
+    },
+    {
+      "path": "apps/web/public/images/botanical/botanical-right.svg",
+      "source": "Hand-authored in the Galung repository",
+      "sourceType": "Original SVG",
+      "license": "Original project asset; no third-party asset used.",
+      "status": "decorative",
+      "usage": "Decorative section detail",
+      "alt": ""
+    },
+    {
+      "path": "apps/web/public/images/botanical/botanical-divider.svg",
+      "source": "Hand-authored in the Galung repository",
+      "sourceType": "Original SVG",
+      "license": "Original project asset; no third-party asset used.",
+      "status": "decorative",
+      "usage": "Decorative section divider",
+      "alt": ""
+    }
+  ]
+}

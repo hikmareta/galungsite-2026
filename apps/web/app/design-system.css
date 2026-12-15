@@ -9,7 +9,7 @@
   --gold-soft: #f2d68b;
   --sage: #dce7d9;
   --ink: #24342d;
-  --muted: #747b70;
+  --muted: #566356;
   --line: #e7e1d5;
   --shadow: 0 8px 28px rgba(29, 48, 37, 0.07);
   --success: #237d5e;
@@ -182,7 +182,7 @@ a {
 }
 
 .language-links span:not([aria-current="page"]) {
-  opacity: 0.58;
+  opacity: 1;
 }
 
 .site-header nav li a[aria-current="page"] {

@@ -90,3 +90,59 @@ section builder terstruktur, preview berizin, publikasi, serta menu dengan
 submenu dan validasi tautan. Website membaca halaman, navigation, dan artikel
 terbit dari PostgreSQL. Tambahkan migration baru melalui proses deployment
 terkontrol sebelum menggunakan fitur ini pada database bersama.
+
+## Artikel dan Media Library
+
+CMS menyediakan pengelolaan artikel bilingual, rich text yang disanitasi,
+kategori, tag, preview, publikasi, revisions, dan Media Library berbasis
+Supabase Storage. Upload menerima JPEG, PNG, WebP, dan PDF hingga 4 MB. PDF
+selalu disimpan pada bucket private dan disajikan sebagai unduhan.
+Kategori awal dibuat oleh migration Fase 5 dan dapat dikelola melalui CMS.
+
+Sebelum memakai fitur editorial pada database target, tinjau
+`docs/phase-5-acceptance.md` dan pastikan migration Fase 5
+`0008_editorial_media_library`, `0009_related_posts_join_table`, dan
+`0010_private_media_nullable_url` sudah diterapkan pada database target atau
+diterapkan melalui pipeline database berikutnya.
+Isi `SUPABASE_URL`,
+`SUPABASE_SECRET_KEY`, `SUPABASE_PUBLIC_MEDIA_BUCKET`, dan
+`SUPABASE_PRIVATE_MEDIA_BUCKET` pada environment server CMS. Jangan menaruh
+secret storage di source control atau environment publik. Upload juga
+memiliki validasi statis dan dapat berjalan tanpa ClamAV. Ini bukan pemindaian
+antivirus umum. Jika `CLAMAV_HOST`/`CLAMAV_PORT` dikonfigurasi, scanner menjadi
+wajib dan upload gagal tertutup jika layanan tidak tersedia.
+
+Jalankan E2E editorial dengan `node scripts/phase5-e2e.mjs`. Runner memakai
+PostgreSQL dari `packages/database/.env`, menjalankan CMS/website lokal,
+Supabase Storage dan ClamAV protocol test doubles; fixture database dan object
+dibersihkan setelah test. Untuk staging services nyata, set
+`PHASE5_USE_REAL_SERVICES=true` serta env storage/scanner yang sesuai. Lihat
+`docs/clamav-deployment.md` untuk konfigurasi ClamAV dan jaringan Vercel.
+
+## Product, portfolio, download, dan contact
+
+CMS mengelola produk bilingual, fitur dan use case produk; project portfolio
+bilingual dengan kategori, tahun, cover, dan galeri; serta rilis download per
+produk, platform, versi, dan bahasa. Rilis hanya tampil pada website setelah
+dipublikasikan dan memiliki URL HTTPS atau path `/downloads/`, persyaratan sistem,
+dan metadata rilis. Jangan publikasikan URL sebelum file dan informasinya
+diverifikasi.
+
+Form kontak website menyimpan submission ke PostgreSQL. Inbox hanya tersedia
+untuk permission `contact.manage` (ADMIN secara default). Pesan tidak dikirim
+melalui email otomatis; balasan dibuka lewat email client staf. Pengiriman
+memerlukan consent dan dibatasi maksimal tiga pesan per alamat email per jam.
+Kontak dan sosial publik dikelola lewat Site Settings dengan key `site.contactEmail`,
+`site.contactPhone`, `site.contactAddress`, `site.socialInstagram`,
+`site.socialYouTube`, `site.socialLinkedIn`, dan `site.socialFacebook`. Hanya email,
+nomor telepon, dan URL HTTPS yang valid yang ditampilkan.
+
+Berita bilingual mendukung pencarian title/excerpt, kategori/tag dari konten
+terbit, dan paginasi server-side. Portfolio mendukung pencarian, kategori, dan
+paginasi dari project yang benar-benar published.
+
+Migration `0011_product_portfolio_download_contact` menambah persistence untuk
+modul tersebut. Terapkan migration lewat pipeline database terkontrol sebelum
+mengaktifkan fitur pada environment bersama. Analytics page views dan download
+events belum terhubung; dashboard menampilkan empty state, tidak membuat angka
+perkiraan.

@@ -13,8 +13,12 @@ test("Admin mobile dashboard layout and navigation", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email!);
   await page.getByLabel("Password").fill(password!);
+  const loginResponse = page.waitForResponse(
+    (response) => response.url().endsWith("/api/auth/login") && response.request().method() === "POST",
+  );
   await page.getByRole("button", { name: "Masuk" }).click();
-  await expect(page).toHaveURL("/");
+  expect((await loginResponse).status()).toBe(200);
+  await expect(page).toHaveURL("/dashboard");
   await expect(page.getByRole("heading", { name: /Selamat datang/ })).toBeVisible();
   await expect(page.getByText("Belum ada artikel.")).toBeVisible();
 
