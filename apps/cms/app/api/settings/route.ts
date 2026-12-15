@@ -28,6 +28,10 @@ export async function PUT(request: Request) {
     entityId: setting.id,
     userId: user.id,
   });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ setting });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "site-setting-updated",
+    entityType: "SiteSetting",
+    entityId: setting.id,
+  });
+  return NextResponse.json({ setting, revalidation });
 }

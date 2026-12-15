@@ -1,8 +1,13 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { PageSections } from "@galung/ui";
 import { SiteHeader } from "../site-header";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Design review | Galung",
+  robots: { index: false, follow: false, noarchive: true },
+};
 
 const navigation = [
   { id: "products", parentId: null, label: "Products", href: "#products", sortOrder: 1 },
@@ -131,6 +136,7 @@ export default function PublicDesignReviewPage() {
       <main>
         <PageSections
           sections={sections}
+          className="homepage-sections"
           articles={previewArticles}
           articleBaseUrl="/design-review"
         />

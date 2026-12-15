@@ -76,8 +76,12 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
     userId: user.id,
     metadata: { bucket: media.bucket, storageKey: media.storageKey },
   });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ ok: true });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "media-deleted",
+    entityType: "Media",
+    entityId: id,
+  });
+  return NextResponse.json({ ok: true, revalidation });
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -127,8 +131,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   if (!media || media.deletedAt)
     return NextResponse.json({ error: "Media tidak ditemukan." }, { status: 404 });
   await writeAuditLog({ action: "UPDATE", entityType: "Media", entityId: id, userId: user.id });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ media });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "media-updated",
+    entityType: "Media",
+    entityId: id,
+  });
+  return NextResponse.json({ media, revalidation });
 }
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser();

@@ -147,6 +147,9 @@ model PageTranslation {
   title       String
   slug        String
   description String?
+  seoTitle    String?
+  seoDescription String?
+  isPublished Boolean  @default(false)
   sections    Json
   page        Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())
@@ -188,6 +191,7 @@ model PostTranslation {
   body           Json
   seoTitle       String?
   seoDescription String?
+  isPublished    Boolean  @default(false)
   post           Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -255,6 +259,7 @@ model ProductTranslation {
   useCases       Json
   seoTitle       String?
   seoDescription String?
+  isPublished    Boolean  @default(false)
   product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -316,6 +321,7 @@ model PortfolioTranslation {
   description    String?
   seoTitle       String?
   seoDescription String?
+  isPublished    Boolean          @default(false)
   project        PortfolioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
@@ -450,4 +456,16 @@ model SiteSetting {
   key       String   @unique
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+model Redirect {
+  id          String   @id @default(cuid())
+  source      String   @unique
+  destination String
+  statusCode  Int      @default(301)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
 }

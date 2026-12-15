@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { publicSaveFeedback } from "../lib/revalidation-message";
 
 type Item = { id: string; menuId: string; parentId: string | null; label: string; href: string; sortOrder: number; locale: "id" | "en" };
 type Menu = { id: string; key: string; name: string; items: Item[] };
@@ -34,7 +35,7 @@ export function NavigationPanel({ initialMenus }: { initialMenus: Menu[] }) {
       const response = await fetch("/api/navigation", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: form.get("key"), name: form.get("name"), locale }) });
       const data = await response.json();
       if (!response.ok) setMessage(data.error ?? "Menu gagal dibuat.");
-      else { setMenus((current) => [...current, data.menu]); event.currentTarget.reset(); setMessage("Menu dibuat."); }
+       else { setMenus((current) => [...current, data.menu]); event.currentTarget.reset(); setMessage(publicSaveFeedback(data, "Menu dibuat.")); }
     } catch { setMessage("Layanan tidak tersedia. Coba lagi."); }
     finally { setPending(false); }
   }
@@ -48,7 +49,7 @@ export function NavigationPanel({ initialMenus }: { initialMenus: Menu[] }) {
       const response = await fetch("/api/navigation", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: menu.id, key: form.get("key"), name: form.get("name"), locale, items }) });
       const data = await response.json();
       if (!response.ok) setMessage(data.error ?? "Menu gagal disimpan.");
-      else { setMenus((current) => current.map((item) => item.id === menu.id ? data.menu : item)); setDrafts((current) => { const next = { ...current }; delete next[menu.id]; return next; }); setMessage("Menu dan urutannya tersimpan."); }
+       else { setMenus((current) => current.map((item) => item.id === menu.id ? data.menu : item)); setDrafts((current) => { const next = { ...current }; delete next[menu.id]; return next; }); setMessage(publicSaveFeedback(data, "Menu dan urutannya tersimpan.")); }
     } catch { setMessage("Layanan tidak tersedia. Coba lagi."); }
     finally { setPending(false); }
   }
@@ -60,7 +61,7 @@ export function NavigationPanel({ initialMenus }: { initialMenus: Menu[] }) {
       const response = await fetch(`/api/navigation/menus/${menu.id}`, { method: "DELETE" });
       const data = await response.json();
       if (!response.ok) setMessage(data.error ?? "Menu gagal dihapus.");
-      else { setMenus((current) => current.filter((item) => item.id !== menu.id)); setMessage("Menu dihapus."); }
+       else { setMenus((current) => current.filter((item) => item.id !== menu.id)); setMessage(publicSaveFeedback(data, "Menu dihapus.")); }
     } catch { setMessage("Layanan tidak tersedia. Coba lagi."); }
     finally { setPending(false); }
   }

@@ -1,10 +1,15 @@
 /* eslint-disable @next/next/no-img-element -- Featured image URLs are provided by the configured object storage at runtime. */
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@galung/database";
 import { getSessionUser, hasPermission } from "@galung/auth";
 import { readArticleHtml } from "../../../../lib/article-content";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Preview artikel | Galung CMS",
+  robots: { index: false, follow: false, noarchive: true },
+};
 export default async function ArticlePreviewPage({
   params,
   searchParams,
@@ -22,7 +27,7 @@ export default async function ArticlePreviewPage({
     include: {
       translations: true,
       author: { select: { name: true } },
-      featuredImage: true,
+      featuredImage: { select: { url: true, altText: true } },
       categories: { include: { category: true } },
       tags: { include: { tag: true } },
     },

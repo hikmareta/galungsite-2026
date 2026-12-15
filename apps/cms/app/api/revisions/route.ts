@@ -3,6 +3,7 @@ import type { Prisma } from "@galung/database";
 import { db } from "@galung/database";
 import { getSessionUser, hasPermission, writeAuditLog } from "@galung/auth";
 import { sanitizeArticleHtml } from "../../../lib/article-content";
+import { revalidatePublicWebsite } from "../../lib/revalidate-web";
 export async function GET(request: Request) {
   const user = await getSessionUser();
   if (!user || !hasPermission(user, "content.read"))
@@ -232,9 +233,14 @@ export async function POST(request: Request) {
       entityType: "Post",
       entityId: post.id,
       userId: user.id,
-      metadata: { operation: "RESTORE_REVISION", revisionId: revision.id, version },
+     metadata: { operation: "RESTORE_REVISION", revisionId: revision.id, version },
     });
-    return NextResponse.json({ post: restored, version });
+    const revalidation = await revalidatePublicWebsite({
+      reason: "article-revision-restored",
+      entityType: "Post",
+      entityId: post.id,
+    });
+    return NextResponse.json({ post: restored, version, revalidation });
     } catch (error) {
       if ((error as { code?: string })?.code === "P2002")
         return NextResponse.json(
@@ -288,5 +294,10 @@ export async function POST(request: Request) {
     userId: user.id,
     metadata: { operation: "RESTORE_REVISION", revisionId: revision.id, version },
   });
-  return NextResponse.json({ translation: result, version });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "page-revision-restored",
+    entityType: "Page",
+    entityId: page.id,
+  });
+  return NextResponse.json({ translation: result, version, revalidation });
 }

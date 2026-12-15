@@ -99,8 +99,12 @@ export async function PATCH(request: Request, context: Context) {
     },
   });
   await writeAuditLog({ action: "UPDATE", entityType: "MenuItem", entityId: id, userId: user.id });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ item: updated });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "navigation-item-updated",
+    entityType: "MenuItem",
+    entityId: id,
+  });
+  return NextResponse.json({ item: updated, revalidation });
 }
 
 export async function DELETE(_request: Request, context: Context) {
@@ -112,6 +116,10 @@ export async function DELETE(_request: Request, context: Context) {
   if (!item) return NextResponse.json({ error: "Item tidak ditemukan." }, { status: 404 });
   await db.menuItem.delete({ where: { id } });
   await writeAuditLog({ action: "DELETE", entityType: "MenuItem", entityId: id, userId: user.id });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ ok: true });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "navigation-item-deleted",
+    entityType: "MenuItem",
+    entityId: id,
+  });
+  return NextResponse.json({ ok: true, revalidation });
 }

@@ -146,3 +146,24 @@ modul tersebut. Terapkan migration lewat pipeline database terkontrol sebelum
 mengaktifkan fitur pada environment bersama. Analytics page views dan download
 events belum terhubung; dashboard menampilkan empty state, tidak membuat angka
 perkiraan.
+
+## Bilingual, SEO, dan localization
+
+Fase 7 memakai URL Indonesia tanpa prefix (`/`, `/articles`, `/products`) dan
+prefix `/en` untuk English (`/en`, `/en/articles`, `/en/products`). Route
+`/id/*` lama tetap diterima oleh route kompatibilitas, tetapi canonical dan link
+baru memakai URL Indonesia tanpa prefix.
+
+`PageTranslation`, `PostTranslation`, `ProductTranslation`, dan
+`PortfolioTranslation` menyimpan `isPublished` masing-masing bahasa. Website
+hanya membaca translation yang published, sehingga bahasa yang belum lengkap
+tidak dipakai sebagai fallback, sitemap, atau hreflang. Metadata bilingual
+mencakup canonical, Open Graph, Twitter, JSON-LD breadcrumb/content, sitemap,
+robots, dan redirect management di CMS.
+
+Migration `0012_localization_seo_redirects` wajib dijalankan melalui pipeline
+terkontrol sebelum fitur ini dipakai pada database bersama:
+
+```bash
+pnpm --filter @galung/database db:migrate:deploy
+```

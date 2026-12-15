@@ -12,6 +12,10 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
   if (!menu) return NextResponse.json({ error: "Menu tidak ditemukan." }, { status: 404 });
   await db.menu.delete({ where: { id } });
   await writeAuditLog({ action: "DELETE", entityType: "Menu", entityId: id, userId: user.id });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ ok: true });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "navigation-deleted",
+    entityType: "Menu",
+    entityId: id,
+  });
+  return NextResponse.json({ ok: true, revalidation });
 }

@@ -37,11 +37,14 @@ export async function PATCH(request: Request, context: Context) {
   const allowedFields = new Set([
     "title",
     "description",
+    "seoTitle",
+    "seoDescription",
     "sections",
     "slug",
     "locale",
     "key",
     "status",
+    "isPublished",
   ]);
   if (Object.keys(body).some((field) => !allowedFields.has(field)))
     return NextResponse.json(
@@ -58,23 +61,45 @@ export async function PATCH(request: Request, context: Context) {
     typeof body.description !== "string"
   )
     return NextResponse.json({ error: "Deskripsi halaman tidak valid." }, { status: 400 });
+  for (const [field, maxLength] of [
+    ["seoTitle", 200],
+    ["seoDescription", 320],
+  ] as const) {
+    if (body[field] !== undefined && body[field] !== null && typeof body[field] !== "string")
+      return NextResponse.json({ error: `${field} tidak valid.` }, { status: 400 });
+    if (typeof body[field] === "string" && body[field].length > maxLength)
+      return NextResponse.json(
+        { error: `${field} melebihi ${maxLength} karakter.` },
+        { status: 400 },
+      );
+  }
   if (body.slug !== undefined && typeof body.slug !== "string")
     return NextResponse.json({ error: "Slug halaman tidak valid." }, { status: 400 });
   if (body.key !== undefined && (typeof body.key !== "string" || !body.key.trim()))
     return NextResponse.json({ error: "Key halaman tidak valid." }, { status: 400 });
+  if (body.isPublished !== undefined && typeof body.isPublished !== "boolean")
+    return NextResponse.json({ error: "Status publikasi bahasa tidak valid." }, { status: 400 });
   const page = await db.page.findUnique({ where: { id }, include: { translations: true } });
   if (!page) return NextResponse.json({ error: "Halaman tidak ditemukan." }, { status: 404 });
   const locale = isLocale(body.locale) ? body.locale : (page.translations[0]?.locale ?? "id");
   const translation = page.translations.find((item) => item.locale === locale);
-  const updatingContent = ["title", "description", "sections", "slug", "locale", "key"].some(
-    (field) => field in body,
-  );
+  const updatingContent = [
+    "title",
+    "description",
+    "seoTitle",
+    "seoDescription",
+    "sections",
+    "slug",
+    "locale",
+    "key",
+  ].some((field) => field in body);
   const updatingStatus = "status" in body;
-  if (!updatingContent && !updatingStatus)
+  const updatingPublication = "isPublished" in body;
+  if (!updatingContent && !updatingStatus && !updatingPublication)
     return NextResponse.json({ error: "Tidak ada perubahan untuk disimpan." }, { status: 400 });
   if (
     (updatingContent && !hasPermission(user, "content.update")) ||
-    (updatingStatus && !hasPermission(user, "content.publish"))
+    ((updatingStatus || updatingPublication) && !hasPermission(user, "content.publish"))
   ) {
     return NextResponse.json({ error: "Tidak diizinkan." }, { status: 403 });
   }
@@ -88,6 +113,11 @@ export async function PATCH(request: Request, context: Context) {
   const slug = typeof body.slug === "string" ? slugify(body.slug) : translation?.slug;
   if (updatingContent && (!slug || !slug.length))
     return NextResponse.json({ error: "Slug tidak valid." }, { status: 400 });
+  if (updatingPublication && !translation)
+    return NextResponse.json(
+      { error: "Buat terjemahan sebelum mengatur status publikasinya." },
+      { status: 400 },
+    );
   const allowedStatuses = ["DRAFT", "IN_REVIEW", "APPROVED", "PUBLISHED", "ARCHIVED"];
   if (
     updatingStatus &&
@@ -113,13 +143,17 @@ export async function PATCH(request: Request, context: Context) {
               title: translation.title,
               slug: translation.slug,
               description: translation.description,
+              seoTitle: translation.seoTitle,
+              seoDescription: translation.seoDescription,
+              isPublished: translation.isPublished,
               sections: translation.sections,
             },
             authorId: user.id,
           },
         });
       }
-      const translated = updatingContent
+      const status = updatingStatus ? body.status : page.status;
+      const translated = updatingContent || updatingPublication
         ? await tx.pageTranslation.upsert({
             where: { pageId_locale: { pageId: id, locale } },
             create: {
@@ -133,6 +167,16 @@ export async function PATCH(request: Request, context: Context) {
                   : typeof body.description === "string"
                     ? body.description.trim() || null
                     : null,
+              seoTitle:
+                typeof body.seoTitle === "string" ? body.seoTitle.trim() || null : null,
+              seoDescription:
+                typeof body.seoDescription === "string"
+                  ? body.seoDescription.trim() || null
+                  : null,
+              isPublished:
+                typeof body.isPublished === "boolean"
+                  ? body.isPublished
+                  : page.status === "PUBLISHED",
               sections: (candidate?.success ? candidate.data : []) as Prisma.InputJsonValue,
             },
             update: {
@@ -143,13 +187,31 @@ export async function PATCH(request: Request, context: Context) {
                 : typeof body.description === "string"
                   ? { description: body.description.trim() || null }
                   : {}),
+              ...(body.seoTitle === null
+                ? { seoTitle: null }
+                : typeof body.seoTitle === "string"
+                  ? { seoTitle: body.seoTitle.trim() || null }
+                  : {}),
+              ...(body.seoDescription === null
+                ? { seoDescription: null }
+                : typeof body.seoDescription === "string"
+                  ? { seoDescription: body.seoDescription.trim() || null }
+                  : {}),
+              ...(typeof body.isPublished === "boolean"
+                ? { isPublished: body.isPublished }
+                : {}),
               ...(candidate?.success ? { sections: candidate.data as Prisma.InputJsonValue } : {}),
             },
           })
         : null;
-      const status = updatingStatus ? body.status : page.status;
       const publishedAt =
         status === "PUBLISHED" && page.status !== "PUBLISHED" ? new Date() : page.publishedAt;
+      if (updatingStatus) {
+        await tx.pageTranslation.updateMany({
+          where: { pageId: id },
+          data: { isPublished: status === "PUBLISHED" },
+        });
+      }
       const updatedPage = await tx.page.update({
         where: { id },
         data: {
@@ -182,8 +244,12 @@ export async function PATCH(request: Request, context: Context) {
         userId: user.id,
         metadata: { version, locale },
       });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ ...updated, version });
+    const revalidation = await revalidatePublicWebsite({
+      reason: updatingStatus ? "page-status-changed" : "page-updated",
+      entityType: "Page",
+      entityId: id,
+    });
+    return NextResponse.json({ ...updated, version, revalidation });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json(
@@ -203,6 +269,10 @@ export async function DELETE(_request: Request, context: Context) {
   if (!page) return NextResponse.json({ error: "Halaman tidak ditemukan." }, { status: 404 });
   await db.page.delete({ where: { id } });
   await writeAuditLog({ action: "DELETE", entityType: "Page", entityId: id, userId: user.id });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ ok: true });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "page-deleted",
+    entityType: "Page",
+    entityId: id,
+  });
+  return NextResponse.json({ ok: true, revalidation });
 }

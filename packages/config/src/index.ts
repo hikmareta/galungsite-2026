@@ -6,3 +6,8 @@ export const appConfig = {
   cmsUrl: process.env.NEXT_PUBLIC_CMS_URL ?? "http://localhost:3001",
   defaultLocale: "id" satisfies Locale,
 } as const;
+
+export const localeLabels = {
+  id: "Bahasa Indonesia",
+  en: "English",
+} as const;

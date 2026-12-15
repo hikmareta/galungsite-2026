@@ -53,6 +53,7 @@ export async function POST(request: Request) {
     "categoryIds",
     "tagIds",
     "relatedIds",
+    "isPublished",
   ]);
   if (
     !body ||
@@ -110,6 +111,10 @@ export async function POST(request: Request) {
       { error: "Tidak memiliki izin mengatur tanggal publikasi." },
       { status: 403 },
     );
+  if (body.isPublished !== undefined && typeof body.isPublished !== "boolean")
+    return NextResponse.json({ error: "Status publikasi bahasa tidak valid." }, { status: 400 });
+  if (body.isPublished === true && !hasPermission(user, "content.publish"))
+    return NextResponse.json({ error: "Tidak memiliki izin publikasi." }, { status: 403 });
   const slug = slugify(typeof body.slug === "string" && body.slug.trim() ? body.slug : body.title);
   if (!slug || slug.length > 160)
     return NextResponse.json({ error: "Slug artikel tidak valid." }, { status: 400 });
@@ -124,6 +129,7 @@ export async function POST(request: Request) {
       typeof body.seoDescription === "string"
         ? body.seoDescription.trim().slice(0, 320) || null
         : null,
+    isPublished: body.isPublished === true,
   };
   const categoryIds = (body.categoryIds as string[] | undefined) ?? [];
   const tagIds = (body.tagIds as string[] | undefined) ?? [];
@@ -199,8 +205,12 @@ export async function POST(request: Request) {
       userId: user.id,
       metadata: { locale: body.locale },
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ article: post }, { status: 201 });
+    const revalidation = await revalidatePublicWebsite({
+      reason: "article-created",
+      entityType: "Post",
+      entityId: post.id,
+    });
+    return NextResponse.json({ article: post, revalidation }, { status: 201 });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json(

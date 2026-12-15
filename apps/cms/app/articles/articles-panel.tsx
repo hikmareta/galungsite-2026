@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { publicSaveFeedback } from "../lib/revalidation-message";
 
 type Translation = {
   id: string;
@@ -11,6 +12,7 @@ type Translation = {
   body: unknown;
   seoTitle: string | null;
   seoDescription: string | null;
+  isPublished?: boolean;
 };
 type Taxon = { id: string; name: string; slug: string };
 type Image = { id: string; filename: string; url: string | null; altText: string | null };
@@ -64,6 +66,7 @@ export function ArticlesPanel({
   const [active, setActive] = useState<Article | null>(null);
   const [locale, setLocale] = useState<"id" | "en">("id");
   const [html, setHtml] = useState("");
+  const [isPublished, setIsPublished] = useState(false);
   const [message, setMessage] = useState("");
   const [revisions, setRevisions] = useState<Revision[]>([]);
   const [revisionMessage, setRevisionMessage] = useState("");
@@ -93,6 +96,7 @@ export function ArticlesPanel({
       article.translations.find((item) => item.locale === "id") ?? article.translations[0];
     setLocale(translated?.locale ?? "id");
     setHtml(bodyHtml(translated?.body));
+    setIsPublished(translated?.isPublished ?? false);
     setMessage("");
   }
   function toolbar(command: string, value?: string) {
@@ -111,6 +115,7 @@ export function ArticlesPanel({
       html: editor.current?.innerHTML ?? html,
       seoTitle: form.get("seoTitle"),
       seoDescription: form.get("seoDescription"),
+      ...(canPublish ? { isPublished } : {}),
       featuredImageId: form.get("featuredImageId") || null,
       categoryIds: form.getAll("categoryIds"),
       tagIds: form.getAll("tagIds"),
@@ -140,7 +145,7 @@ export function ArticlesPanel({
         : current.map((item) => (item.id === article.id ? article : item)),
     );
     setActive(article);
-    setMessage("Perubahan tersimpan. Revisi konten telah dicatat.");
+    setMessage(publicSaveFeedback(data, "Perubahan tersimpan. Revisi konten telah dicatat."));
   }
   async function changeStatus(article: Article, status: string) {
     const response = await fetch(`/api/articles/${article.id}`, {
@@ -151,6 +156,12 @@ export function ArticlesPanel({
     const data = await response.json();
     if (!response.ok) return setMessage(data.error ?? "Status gagal diubah.");
     setArticles((current) => current.map((item) => (item.id === article.id ? data.article : item)));
+    setMessage(
+      publicSaveFeedback(
+        data,
+        status === "PUBLISHED" ? "Artikel dipublikasikan." : "Status artikel diperbarui.",
+      ),
+    );
   }
   async function remove(article: Article) {
     if (!window.confirm("Hapus artikel ini? Riwayat artikel akan ikut dihapus.")) return;
@@ -159,7 +170,7 @@ export function ArticlesPanel({
     if (!response.ok) return setMessage(data.error ?? "Artikel gagal dihapus.");
     setArticles((current) => current.filter((item) => item.id !== article.id));
     if (active?.id === article.id) setActive(null);
-    setMessage("Artikel dihapus.");
+    setMessage(publicSaveFeedback(data, "Artikel dihapus."));
   }
   function startArticle() {
     setActive({
@@ -272,6 +283,7 @@ export function ArticlesPanel({
                   const nextTranslation = active.translations.find((item) => item.locale === next);
                   setLocale(next);
                   setHtml(bodyHtml(nextTranslation?.body));
+                  setIsPublished(nextTranslation?.isPublished ?? false);
                 }}
               >
                 <option value="id">Indonesia</option>
@@ -509,6 +521,18 @@ export function ArticlesPanel({
           </label>
           <details className="article-seo">
             <summary>SEO</summary>
+            <label className="article-field">
+              <span>
+                <input
+                  name="isPublished"
+                  type="checkbox"
+                  checked={isPublished}
+                  disabled={!canPublish}
+                  onChange={(event) => setIsPublished(event.target.checked)}
+                />{" "}
+                Publikasikan terjemahan {locale.toUpperCase()}
+              </span>
+            </label>
             <label className="article-field">
               SEO title
               <input name="seoTitle" defaultValue={translation?.seoTitle ?? ""} maxLength={200} />

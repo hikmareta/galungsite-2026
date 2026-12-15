@@ -22,7 +22,8 @@ publik setelah publish atau unpublish. Data sensitif tetap berada di server.
 Page Builder menyimpan section tervalidasi di `PageTranslation.sections`.
 CMS dan website menggunakan renderer bersama dari `packages/ui`; konten rich
 text tidak dieksekusi sebagai HTML. Website membaca halaman berstatus
-`PUBLISHED`, navigation sesuai locale, dan artikel melalui Prisma di server.
+`PUBLISHED` dan `isPublished` per locale, navigation sesuai locale, dan artikel
+melalui Prisma di server.
 Karena itu `DATABASE_URL` harus tersedia sebagai environment server-only pada
 Vercel Project CMS dan website. Migration deployment tetap merupakan langkah
 terkontrol di luar request aplikasi.
@@ -45,6 +46,12 @@ articles, dengan media publik yang divalidasi sebelum penyimpanan. Rilis downloa
 terkait ke produk dan hanya tampil di website setelah field platform, versi, URL,
 persyaratan sistem, dan izin publikasi lolos validasi. Form kontak menyimpan pesan
 ke `ContactSubmission`; akses inbox dibatasi permission `contact.manage`.
+
+Website memakai URL default Indonesia tanpa prefix dan `/en` untuk bahasa Inggris.
+`apps/web/app/sitemap.ts` hanya memasukkan konten yang published dan memasang
+alternate language yang benar-benar tersedia. `apps/web/app/robots.ts` melarang
+endpoint API/preview diindeks. Redirect dikelola melalui model `Redirect` dan
+CMS permission `redirects.manage`.
 
 Dashboard menghitung artikel, portfolio, produk, halaman, dan media langsung dari
 PostgreSQL. Page views dan download events belum memiliki provider analytics, jadi

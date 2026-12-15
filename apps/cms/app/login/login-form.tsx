@@ -1,12 +1,17 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const hydrated = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,7 +49,7 @@ export function LoginForm() {
         <p className="eyebrow">CMS GALUNG</p>
         <h1>Masuk ke dashboard</h1>
         <p className="muted">Kelola konten Galung dengan aman.</p>
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={submit} noValidate data-client-ready={hydrated ? "true" : "false"}>
           <label htmlFor="email">
             Email
             <input id="email" name="email" type="email" autoComplete="username" required />
@@ -64,7 +69,11 @@ export function LoginForm() {
               {error}
             </p>
           )}
-          <button className="button button-primary login-submit" disabled={pending}>
+          <button
+            className="button button-primary login-submit"
+            disabled={pending || !hydrated}
+            type="submit"
+          >
             {pending ? "Memeriksa..." : "Masuk"}
           </button>
         </form>

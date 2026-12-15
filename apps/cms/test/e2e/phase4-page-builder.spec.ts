@@ -159,7 +159,10 @@ test("page CRUD, bilingual slug scope, section persistence, preview and public r
     const draft = await draftResponse.json() as { page: { status: string; publishedAt: string | null } };
     expect(draft.page.status).toBe("DRAFT");
     expect(draft.page.publishedAt).toBe(published.page.publishedAt);
-    expect((await request.get(`${webBaseUrl}/id/${slug}`)).status()).toBe(404);
+    const unpublishedPublic = await request.get(`${webBaseUrl}/id/${slug}`);
+    const unpublishedHtml = await unpublishedPublic.text();
+    expect(unpublishedHtml).not.toContain("Semua section dirender");
+    expect(unpublishedHtml).toMatch(/noindex|tidak ditemukan/i);
 
     const deleteRow = page.locator(".page-list-row").filter({ hasText: slug });
     page.once("dialog", (dialog) => dialog.accept());

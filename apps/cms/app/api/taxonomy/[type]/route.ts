@@ -63,8 +63,12 @@ export async function POST(request: Request, context: { params: Promise<{ type: 
       entityId: item.id,
       userId: user.id,
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ item }, { status: 201 });
+    const revalidation = await revalidatePublicWebsite({
+      reason: `${type}-created`,
+      entityType: type === "categories" ? "Category" : "Tag",
+      entityId: item.id,
+    });
+    return NextResponse.json({ item, revalidation }, { status: 201 });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json({ error: "Slug sudah digunakan." }, { status: 409 });
@@ -120,8 +124,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ type:
       entityId: item.id,
       userId: user.id,
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ item });
+    const revalidation = await revalidatePublicWebsite({
+      reason: `${type}-updated`,
+      entityType: type === "categories" ? "Category" : "Tag",
+      entityId: item.id,
+    });
+    return NextResponse.json({ item, revalidation });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json({ error: "Slug sudah digunakan." }, { status: 409 });
@@ -171,8 +179,12 @@ export async function DELETE(request: Request, context: { params: Promise<{ type
       entityId: id,
       userId: user.id,
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ ok: true });
+    const revalidation = await revalidatePublicWebsite({
+      reason: `${type}-deleted`,
+      entityType: type === "categories" ? "Category" : "Tag",
+      entityId: id,
+    });
+    return NextResponse.json({ ok: true, revalidation });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2025")
       return NextResponse.json({ error: "Data tidak ditemukan." }, { status: 404 });

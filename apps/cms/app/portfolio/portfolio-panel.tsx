@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { publicSaveFeedback } from "../lib/revalidation-message";
 
 type Translation = {
   id?: string;
@@ -11,6 +12,7 @@ type Translation = {
   description: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
+  isPublished?: boolean;
 };
 type Project = {
   id: string;
@@ -36,6 +38,7 @@ const emptyTranslation = (locale: "id" | "en"): Draft => ({
   description: "",
   seoTitle: "",
   seoDescription: "",
+  isPublished: false,
 });
 
 export function PortfolioPanel({
@@ -86,6 +89,7 @@ export function PortfolioPanel({
         description: item.description ?? "",
         seoTitle: item.seoTitle ?? "",
         seoDescription: item.seoDescription ?? "",
+        isPublished: item.isPublished,
       };
     });
     setTranslations(next);
@@ -103,9 +107,10 @@ export function PortfolioPanel({
       year: year ? Number(year) : null,
       coverImageId: coverImageId || null,
       status,
-      translations: (["id", "en"] as const)
-        .map((locale) => translations[locale])
-        .filter((item) => item.title.trim() && item.slug.trim()),
+       translations: (["id", "en"] as const)
+         .map((locale) => translations[locale])
+         .map((translation) => (canPublish ? translation : { ...translation, isPublished: undefined }))
+         .filter((item) => item.title.trim() && item.slug.trim()),
       gallery: galleryIds.map((mediaId) => ({
         mediaId,
         altText: media.find((item) => item.id === mediaId)?.altText ?? "",
@@ -128,7 +133,7 @@ export function PortfolioPanel({
       );
       setActive(project);
       setShowEditor(true);
-      setMessage("Project portfolio tersimpan.");
+       setMessage(publicSaveFeedback(data, "Project portfolio tersimpan."));
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
     } finally {
@@ -146,6 +151,12 @@ export function PortfolioPanel({
     if (!response.ok) return setMessage(data.error ?? "Status gagal diubah.");
     setProjects((current) => current.map((item) => (item.id === project.id ? data.project : item)));
     if (active?.id === project.id) start(data.project);
+    setMessage(
+      publicSaveFeedback(
+        data,
+        nextStatus === "PUBLISHED" ? "Project dipublikasikan." : "Project dikembalikan ke draft.",
+      ),
+    );
   }
 
   async function remove(project: Project) {
@@ -164,6 +175,7 @@ export function PortfolioPanel({
       setActive(null);
       setShowEditor(false);
     }
+    setMessage(publicSaveFeedback(data, "Project dihapus."));
   }
 
   return (
@@ -321,6 +333,22 @@ export function PortfolioPanel({
           {(["id", "en"] as const).map((locale) => (
             <fieldset className="catalog-locale" key={locale}>
               <legend>{locale === "id" ? "Bahasa Indonesia" : "English"}</legend>
+              <label className="article-field">
+                <span>
+                  <input
+                    type="checkbox"
+                    checked={translations[locale].isPublished}
+                    disabled={!canPublish}
+                    onChange={(event) =>
+                      setTranslations((current) => ({
+                        ...current,
+                        [locale]: { ...current[locale], isPublished: event.target.checked },
+                      }))
+                    }
+                  />{" "}
+                  Publikasikan terjemahan
+                </span>
+              </label>
               {(
                 ["title", "slug", "excerpt", "description", "seoTitle", "seoDescription"] as const
               ).map((field) => (

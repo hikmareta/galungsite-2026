@@ -40,6 +40,7 @@ export function SiteHeader({
       const target = new URL(href, "https://galung.id");
       const path = target.pathname.replace(/\/+$/, "") || "/";
       const current = currentPath.replace(/\/+$/, "") || "/";
+      if (target.hash && path === current) return false;
       return path === current || (path !== "/" && current.startsWith(`${path}/`));
     } catch {
       return false;
@@ -90,18 +91,7 @@ export function SiteHeader({
         className={open ? "site-nav-open" : ""}
         aria-label={locale === "id" ? "Navigasi utama" : "Main navigation"}
       >
-        {items.length ? (
-          renderItems(items)
-        ) : (
-          <ul>
-            <li>
-              <Link href={homeHref}>Home</Link>
-            </li>
-            <li>
-              <Link href={locale === "en" ? "/en/articles" : "/id/articles"}>News</Link>
-            </li>
-          </ul>
-        )}
+        {items.length ? renderItems(items) : null}
       </nav>
       <div className="site-header-actions">
         <div

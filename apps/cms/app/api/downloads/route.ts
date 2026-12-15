@@ -170,8 +170,12 @@ export async function POST(request: Request) {
       entityId: release.id,
       userId: user.id,
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ release }, { status: 201 });
+    const revalidation = await revalidatePublicWebsite({
+      reason: release.isPublished ? "download-published" : "download-created",
+      entityType: "DownloadRelease",
+      entityId: release.id,
+    });
+    return NextResponse.json({ release, revalidation }, { status: 201 });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json(
@@ -285,8 +289,16 @@ export async function PATCH(request: Request) {
       entityId: release.id,
       userId: user.id,
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ release });
+    const revalidation = await revalidatePublicWebsite({
+      reason: release.isPublished !== current.isPublished
+        ? release.isPublished
+          ? "download-published"
+          : "download-unpublished"
+        : "download-updated",
+      entityType: "DownloadRelease",
+      entityId: release.id,
+    });
+    return NextResponse.json({ release, revalidation });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json(
@@ -312,6 +324,10 @@ export async function DELETE(request: Request) {
     entityId: id,
     userId: user.id,
   });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ ok: true });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "download-deleted",
+    entityType: "DownloadRelease",
+    entityId: id,
+  });
+  return NextResponse.json({ ok: true, revalidation });
 }

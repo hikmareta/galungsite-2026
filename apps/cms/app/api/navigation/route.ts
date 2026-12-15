@@ -138,8 +138,12 @@ export async function POST(request: Request) {
       entityId: menu.id,
       userId: user.id,
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ menu }, { status: 201 });
+    const revalidation = await revalidatePublicWebsite({
+      reason: "navigation-created",
+      entityType: "Menu",
+      entityId: menu.id,
+    });
+    return NextResponse.json({ menu, revalidation }, { status: 201 });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json({ error: "Key menu sudah digunakan." }, { status: 409 });
@@ -193,8 +197,12 @@ export async function PATCH(request: Request) {
       userId: user.id,
       metadata: { locale },
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ menu: updated });
+    const revalidation = await revalidatePublicWebsite({
+      reason: "navigation-updated",
+      entityType: "Menu",
+      entityId: menu.id,
+    });
+    return NextResponse.json({ menu: updated, revalidation });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json({ error: "Key menu sudah digunakan." }, { status: 409 });

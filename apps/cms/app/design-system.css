@@ -1855,4 +1855,60 @@ textarea:focus {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+
+  .angklung-loader-art {
+    animation: none;
+  }
+}
+
+.galung-loading-screen {
+  display: grid;
+  width: 100%;
+  min-height: 100svh;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  background: var(--cream);
+  color: var(--dark-green);
+}
+
+.galung-loading-content {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.angklung-loader-art {
+  display: block;
+  width: 76px;
+  height: 88px;
+  transform-origin: 50% 62%;
+  animation: angklung-sway 3.2s ease-in-out infinite;
+}
+
+.galung-loading-label {
+  margin: 0;
+  color: var(--dark-green);
+  font-family: var(--font-sans), Manrope, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+@keyframes angklung-sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .angklung-loader-art {
+    animation: none !important;
+  }
 }

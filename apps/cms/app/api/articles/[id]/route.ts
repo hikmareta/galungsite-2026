@@ -62,6 +62,7 @@ export async function PATCH(request: Request, context: Context) {
     "categoryIds",
     "tagIds",
     "relatedIds",
+    "isPublished",
   ]);
   if (Object.keys(body).some((key) => !allowed.has(key)))
     return NextResponse.json(
@@ -72,6 +73,8 @@ export async function PATCH(request: Request, context: Context) {
     return NextResponse.json({ error: "Konten artikel melebihi batas ukuran." }, { status: 413 });
   if (body.locale !== undefined && !isLocale(body.locale))
     return NextResponse.json({ error: "Bahasa artikel tidak valid." }, { status: 400 });
+  if (body.isPublished !== undefined && typeof body.isPublished !== "boolean")
+    return NextResponse.json({ error: "Status publikasi bahasa tidak valid." }, { status: 400 });
   if (
     body.title !== undefined &&
     (typeof body.title !== "string" || !body.title.trim() || body.title.trim().length > 200)
@@ -127,11 +130,21 @@ export async function PATCH(request: Request, context: Context) {
   const locale = isLocale(body.locale) ? body.locale : (post.translations[0]?.locale ?? "id");
   const current = post.translations.find((translation) => translation.locale === locale);
   const statusChanged = body.status !== undefined && body.status !== post.status;
-  const contentChanged = Object.keys(body).some((key) => key !== "status" && key !== "publishedAt");
+  const contentChanged = Object.keys(body).some(
+    (key) => key !== "status" && key !== "publishedAt" && key !== "isPublished",
+  );
+  const publicationChanged = "isPublished" in body;
   if (statusChanged && !hasPermission(user, "content.publish"))
     return NextResponse.json({ error: "Tidak memiliki izin publikasi." }, { status: 403 });
   if (contentChanged && !hasPermission(user, "content.update"))
     return NextResponse.json({ error: "Tidak memiliki izin mengubah artikel." }, { status: 403 });
+  if (publicationChanged && !hasPermission(user, "content.publish"))
+    return NextResponse.json({ error: "Tidak memiliki izin publikasi." }, { status: 403 });
+  if (publicationChanged && !current)
+    return NextResponse.json(
+      { error: "Buat terjemahan sebelum mengatur status publikasinya." },
+      { status: 400 },
+    );
   if (
     body.publishedAt !== undefined &&
     body.publishedAt !== null &&
@@ -215,7 +228,7 @@ export async function PATCH(request: Request, context: Context) {
             authorId: user.id,
           },
         });
-        if (contentChanged) {
+        if (contentChanged || publicationChanged) {
           await tx.postTranslation.upsert({
             where: { postId_locale: { postId: id, locale } },
             create: {
@@ -234,6 +247,10 @@ export async function PATCH(request: Request, context: Context) {
                 typeof body.seoDescription === "string"
                   ? body.seoDescription.trim().slice(0, 320) || null
                   : null,
+              isPublished:
+                typeof body.isPublished === "boolean"
+                  ? body.isPublished
+                  : post.status === "PUBLISHED",
             },
             update: {
               title: title!,
@@ -250,6 +267,9 @@ export async function PATCH(request: Request, context: Context) {
               ...(typeof body.seoDescription === "string"
                 ? { seoDescription: body.seoDescription.trim().slice(0, 320) || null }
                 : {}),
+              ...(typeof body.isPublished === "boolean"
+                ? { isPublished: body.isPublished }
+                : {}),
             },
           });
         }
@@ -262,6 +282,12 @@ export async function PATCH(request: Request, context: Context) {
             : nextStatus === "PUBLISHED" && post.status !== "PUBLISHED"
               ? new Date()
               : post.publishedAt;
+        if (body.status !== undefined) {
+          await tx.postTranslation.updateMany({
+            where: { postId: id },
+            data: { isPublished: nextStatus === "PUBLISHED" },
+          });
+        }
         return tx.post.update({
           where: { id },
           data: {
@@ -322,8 +348,12 @@ export async function PATCH(request: Request, context: Context) {
         userId: user.id,
         metadata: { locale, version },
       });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ article: updated, version });
+    const revalidation = await revalidatePublicWebsite({
+      reason: statusChanged ? "article-status-changed" : "article-updated",
+      entityType: "Post",
+      entityId: id,
+    });
+    return NextResponse.json({ article: updated, version, revalidation });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json(
@@ -349,6 +379,10 @@ export async function DELETE(_request: Request, context: Context) {
     { maxWait: 10_000, timeout: 30_000 },
   );
   await writeAuditLog({ action: "DELETE", entityType: "Post", entityId: id, userId: user.id });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ ok: true });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "article-deleted",
+    entityType: "Post",
+    entityId: id,
+  });
+  return NextResponse.json({ ok: true, revalidation });
 }

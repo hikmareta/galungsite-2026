@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createConnection } from "node:net";
 import { dirname, resolve } from "node:path";
@@ -8,6 +8,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const node = process.execPath;
 const environment = { ...process.env };
 const useRealServices = environment.PHASE5_USE_REAL_SERVICES === "true";
+const cmsPort = Number.parseInt(environment.PHASE5_CMS_PORT ?? "3001", 10);
+const webPort = Number.parseInt(environment.PHASE5_WEB_PORT ?? "3000", 10);
+const nextMode = environment.PHASE5_NEXT_MODE === "start" ? "start" : "dev";
 
 for (const envPath of [resolve(root, ".env"), resolve(root, "packages/database/.env")]) {
   try {
@@ -45,8 +48,8 @@ const webDirectory = resolve(root, "apps/web");
 environment.DATABASE_POOL_MAX ??= "2";
 environment.SUPABASE_PUBLIC_MEDIA_BUCKET ??= "public-media";
 environment.SUPABASE_PRIVATE_MEDIA_BUCKET ??= "private-media";
-environment.CMS_BASE_URL = "http://localhost:3001";
-environment.WEB_BASE_URL = "http://localhost:3000";
+environment.CMS_BASE_URL = `http://localhost:${cmsPort}`;
+environment.WEB_BASE_URL = `http://localhost:${webPort}`;
 if (!useRealServices) {
   environment.SUPABASE_URL = "http://127.0.0.1:4000";
   environment.SUPABASE_SECRET_KEY = "phase5-test-storage-key";
@@ -98,7 +101,9 @@ async function assertPortFree(port) {
 }
 
 try {
-  const ports = useRealServices ? [3000, 3001] : [3000, 3001, 3310, 3311, 4000];
+  const ports = useRealServices
+    ? [webPort, cmsPort]
+    : [webPort, cmsPort, 3310, 3311, 4000];
   await Promise.all(ports.map(assertPortFree));
   if (!useRealServices) {
     start(
@@ -117,13 +122,13 @@ try {
   const cms = start(
     "CMS",
     resolve(cmsDirectory, "node_modules/next/dist/bin/next"),
-    ["dev", "-p", "3001"],
+    [nextMode, "-p", String(cmsPort)],
     cmsDirectory,
   );
   const web = start(
     "Website",
     resolve(webDirectory, "node_modules/next/dist/bin/next"),
-    ["dev", "-p", "3000"],
+    [nextMode, "-p", String(webPort)],
     webDirectory,
   );
 
@@ -135,8 +140,8 @@ try {
   }
 
   const dependencies = [
-    waitFor("http://127.0.0.1:3001/login", "CMS"),
-    waitFor("http://127.0.0.1:3000/", "Website"),
+    waitFor(`http://127.0.0.1:${cmsPort}/login`, "CMS"),
+    waitFor(`http://127.0.0.1:${webPort}/`, "Website"),
   ];
   if (!useRealServices) {
     dependencies.push(waitFor("http://127.0.0.1:4000/health", "Storage mock"));
@@ -162,6 +167,13 @@ try {
   process.exitCode = 1;
 } finally {
   for (const { child } of children.reverse()) {
-    if (child.exitCode === null) child.kill();
+    if (child.exitCode !== null) continue;
+    if (process.platform === "win32") {
+      spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+        stdio: "ignore",
+      });
+    } else {
+      child.kill();
+    }
   }
 }

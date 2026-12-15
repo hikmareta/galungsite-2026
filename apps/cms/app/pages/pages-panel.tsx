@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SECTION_TYPES, type PageSection, type SectionType } from "@galung/types";
+import { publicSaveFeedback } from "../lib/revalidation-message";
 
 type Translation = {
   id: string;
@@ -9,6 +10,9 @@ type Translation = {
   title: string;
   slug: string;
   description: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  isPublished?: boolean;
   sections: unknown;
 };
 type PageStatus = "DRAFT" | "IN_REVIEW" | "APPROVED" | "PUBLISHED" | "ARCHIVED";
@@ -239,6 +243,11 @@ export function PagesPanel({
   const [title, setTitle] = useState(selectedTranslation?.title ?? "");
   const [slug, setSlug] = useState(selectedTranslation?.slug ?? "");
   const [description, setDescription] = useState(selectedTranslation?.description ?? "");
+  const [seoTitle, setSeoTitle] = useState(selectedTranslation?.seoTitle ?? "");
+  const [seoDescription, setSeoDescription] = useState(
+    selectedTranslation?.seoDescription ?? "",
+  );
+  const [isPublished, setIsPublished] = useState(selectedTranslation?.isPublished ?? false);
   const [sections, setSections] = useState<PageSection[]>(
     Array.isArray(selectedTranslation?.sections)
       ? (selectedTranslation.sections as PageSection[])
@@ -292,6 +301,9 @@ export function PagesPanel({
     setTitle(translation?.title ?? "");
     setSlug(translation?.slug ?? "");
     setDescription(translation?.description ?? "");
+    setSeoTitle(translation?.seoTitle ?? "");
+    setSeoDescription(translation?.seoDescription ?? "");
+    setIsPublished(translation?.isPublished ?? false);
     setSections(
       (Array.isArray(translation?.sections) ? translation?.sections : []) as PageSection[],
     );
@@ -320,7 +332,7 @@ export function PagesPanel({
       if (!response.ok) setMessage(data.error ?? "Gagal membuat halaman.");
       else {
         setPages((current) => [data.page, ...current]);
-        setMessage("Halaman dibuat sebagai draft.");
+        setMessage(publicSaveFeedback(data, "Halaman dibuat sebagai draft."));
         formElement.reset();
       }
     } catch {
@@ -339,18 +351,30 @@ export function PagesPanel({
       const response = await fetch(`/api/pages/${selected.id}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ locale, title, slug, description, sections }),
+       body: JSON.stringify({
+         locale,
+         title,
+         slug,
+         description,
+         seoTitle,
+         seoDescription,
+         sections,
+         ...(canPublish ? { isPublished } : {}),
+       }),
       });
       const data = await response.json();
       if (!response.ok) setMessage(data.error ?? "Gagal menyimpan halaman.");
       else {
         setPages((current) => current.map((page) => (page.id === selected.id ? data.page : page)));
         setSelected(data.page);
-        setMessage(
-          data.version
-            ? `Tersimpan sebagai revisi ${data.version}.`
-            : "Terjemahan baru berhasil dibuat.",
-        );
+         setMessage(
+           publicSaveFeedback(
+             data,
+             data.version
+               ? `Tersimpan sebagai revisi ${data.version}.`
+               : "Terjemahan baru berhasil dibuat.",
+           ),
+         );
       }
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
@@ -374,7 +398,10 @@ export function PagesPanel({
         setPages((current) => current.map((item) => (item.id === page.id ? data.page : item)));
         if (selected?.id === page.id) setSelected(data.page);
         setMessage(
-          status === "PUBLISHED" ? "Halaman dipublikasikan." : "Halaman dikembalikan ke draft.",
+          publicSaveFeedback(
+            data,
+            status === "PUBLISHED" ? "Halaman dipublikasikan." : "Halaman dikembalikan ke draft.",
+          ),
         );
       }
     } catch {
@@ -399,7 +426,7 @@ export function PagesPanel({
       else {
         setPages((current) => current.filter((item) => item.id !== page.id));
         if (selected?.id === page.id) setSelected(null);
-        setMessage("Halaman dihapus.");
+        setMessage(publicSaveFeedback(data, "Halaman dihapus."));
       }
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
@@ -648,6 +675,15 @@ export function PagesPanel({
                     <option value="ARCHIVED">Archived</option>
                   </select>
                 </label>
+                <label>
+                  Publikasi bahasa ini
+                  <input
+                    type="checkbox"
+                    checked={isPublished}
+                    disabled={!canPublish || pending}
+                    onChange={(event) => setIsPublished(event.target.checked)}
+                  />
+                </label>
               </div>
               <p className="field-help">
                 Slug membentuk URL publik untuk bahasa yang dipilih. Perubahan status mengikuti
@@ -675,23 +711,33 @@ export function PagesPanel({
                   <span className="field-help">Judul halaman menjadi judul hasil pencarian.</span>
                 </label>
                 <label>
+                  SEO title
+                  <input
+                    value={seoTitle}
+                    onChange={(event) => setSeoTitle(event.target.value)}
+                    maxLength={200}
+                    placeholder={title}
+                  />
+                  <span className="field-help">{seoTitle.length}/200 karakter</span>
+                </label>
+                <label>
                   Meta description
                   <textarea
-                    value={description}
-                    onChange={(event) => setDescription(event.target.value)}
+                    value={seoDescription}
+                    onChange={(event) => setSeoDescription(event.target.value)}
                     rows={4}
                     maxLength={320}
                   />
-                  <span className="field-help">{description.length}/320 karakter</span>
+                  <span className="field-help">{seoDescription.length}/320 karakter</span>
                 </label>
               </div>
               <div className="seo-preview">
                 <span>Pratinjau hasil pencarian</span>
-                <strong>{title || "Judul halaman"}</strong>
+                   <strong>{seoTitle || title || "Judul halaman"}</strong>
                 <code>
                   https://galung.id/{locale}/{slug || "slug-halaman"}
                 </code>
-                <p>{description || "Deskripsi halaman akan ditampilkan di sini."}</p>
+                   <p>{seoDescription || description || "Deskripsi halaman akan ditampilkan di sini."}</p>
               </div>
             </section>
           )}

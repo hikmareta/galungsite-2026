@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, HTMLAttributes, PropsWithChildren, ReactNode
 
 export { Icon } from "./icon";
 export type { IconName } from "./icon";
+export { LoadingScreen } from "./loading-screen";
 export { PageSections } from "./page-sections";
 
 export function Card({

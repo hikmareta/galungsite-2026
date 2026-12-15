@@ -66,6 +66,11 @@ function validTranslations(value: unknown): value is Array<Record<string, unknow
         return false;
     }
     if (
+      translation.isPublished !== undefined &&
+      typeof translation.isPublished !== "boolean"
+    )
+      return false;
+    if (
       !validList(translation.features) ||
       !validList(translation.howItWorks) ||
       !validList(translation.useCases)
@@ -150,6 +155,7 @@ export async function POST(request: Request) {
               typeof translation.seoDescription === "string"
                 ? translation.seoDescription.trim() || null
                 : null,
+            isPublished: status === "PUBLISHED" && translation.isPublished !== false,
           })),
         },
       },
@@ -161,8 +167,12 @@ export async function POST(request: Request) {
       entityId: product.id,
       userId: user.id,
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ product }, { status: 201 });
+    const revalidation = await revalidatePublicWebsite({
+      reason: status === "PUBLISHED" ? "product-published" : "product-created",
+      entityType: "Product",
+      entityId: product.id,
+    });
+    return NextResponse.json({ product, revalidation }, { status: 201 });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json({ error: "Key atau slug produk sudah digunakan." }, { status: 409 });
@@ -200,6 +210,13 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Tidak memiliki izin publikasi." }, { status: 403 });
   if (body.translations !== undefined && !validTranslations(body.translations))
     return NextResponse.json({ error: "Terjemahan produk tidak valid." }, { status: 400 });
+  if (
+    body.translations?.some(
+      (translation: Record<string, unknown>) => translation.isPublished !== undefined,
+    ) &&
+    !hasPermission(user, "content.publish")
+  )
+    return NextResponse.json({ error: "Tidak memiliki izin publikasi." }, { status: 403 });
   if (body.featuredImageId !== undefined && !(await validImage(body.featuredImageId)))
     return NextResponse.json(
       { error: "Gambar produk harus berupa media gambar publik." },
@@ -237,6 +254,10 @@ export async function PATCH(request: Request) {
                   typeof translation.seoDescription === "string"
                     ? translation.seoDescription.trim() || null
                     : null,
+                isPublished:
+                  typeof translation.isPublished === "boolean"
+                    ? translation.isPublished
+                    : current.status === "PUBLISHED",
               },
               update: {
                 title: (translation.title as string).trim(),
@@ -260,9 +281,18 @@ export async function PATCH(request: Request) {
                   typeof translation.seoDescription === "string"
                     ? translation.seoDescription.trim() || null
                     : null,
+                ...(typeof translation.isPublished === "boolean"
+                  ? { isPublished: translation.isPublished }
+                  : {}),
               },
             });
           }
+        }
+        if (body.status !== undefined) {
+          await tx.productTranslation.updateMany({
+            where: { productId: body.id },
+            data: { isPublished: body.status === "PUBLISHED" },
+          });
         }
         return tx.product.update({
           where: { id: body.id },
@@ -284,8 +314,12 @@ export async function PATCH(request: Request) {
       entityId: product.id,
       userId: user.id,
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ product });
+    const revalidation = await revalidatePublicWebsite({
+      reason: body.status === "PUBLISHED" ? "product-published" : "product-updated",
+      entityType: "Product",
+      entityId: product.id,
+    });
+    return NextResponse.json({ product, revalidation });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json({ error: "Key atau slug produk sudah digunakan." }, { status: 409 });
@@ -303,6 +337,10 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Produk tidak ditemukan." }, { status: 404 });
   await db.product.delete({ where: { id } });
   await writeAuditLog({ action: "DELETE", entityType: "Product", entityId: id, userId: user.id });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ ok: true });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "product-deleted",
+    entityType: "Product",
+    entityId: id,
+  });
+  return NextResponse.json({ ok: true, revalidation });
 }

@@ -5,15 +5,20 @@ type Link = { href: string };
 type Target = { locale: "id" | "en"; slug: string };
 const builtInPages = new Set([
   "/",
+  "/en",
   "/articles",
   "/id/articles",
   "/en/articles",
+  "/products",
   "/id/products",
   "/en/products",
+  "/portfolio",
   "/id/portfolio",
   "/en/portfolio",
+  "/download",
   "/id/download",
   "/en/download",
+  "/contact",
   "/id/contact",
   "/en/contact",
 ]);
@@ -50,7 +55,7 @@ export async function navigationLinksResolve(items: Link[]) {
       continue;
     }
 
-    const localizedProduct = path.match(/^\/(id|en)\/products\/([^/]+)$/);
+    const localizedProduct = path.match(/^\/(?:(id|en)\/)?products\/([^/]+)$/);
     if (localizedProduct) {
       let slug: string;
       try {
@@ -58,12 +63,12 @@ export async function navigationLinksResolve(items: Link[]) {
       } catch {
         return false;
       }
-      const locale = localizedProduct[1] as "id" | "en";
+      const locale = (localizedProduct[1] ?? "id") as "id" | "en";
       productTargets.set(`${locale}:${slug}`, { locale, slug });
       continue;
     }
 
-    const localizedPortfolio = path.match(/^\/(id|en)\/portfolio\/([^/]+)$/);
+    const localizedPortfolio = path.match(/^\/(?:(id|en)\/)?portfolio\/([^/]+)$/);
     if (localizedPortfolio) {
       let slug: string;
       try {
@@ -71,12 +76,12 @@ export async function navigationLinksResolve(items: Link[]) {
       } catch {
         return false;
       }
-      const locale = localizedPortfolio[1] as "id" | "en";
+      const locale = (localizedPortfolio[1] ?? "id") as "id" | "en";
       portfolioTargets.set(`${locale}:${slug}`, { locale, slug });
       continue;
     }
 
-    const page = path.match(/^\/(id|en)\/([^/]+)$/);
+    const page = path.match(/^\/(?:(id|en)\/)?([^/]+)$/);
     if (page) {
       let slug: string;
       try {
@@ -84,7 +89,7 @@ export async function navigationLinksResolve(items: Link[]) {
       } catch {
         return false;
       }
-      const locale = page[1] as "id" | "en";
+      const locale = (page[1] ?? "id") as "id" | "en";
       pageTargets.set(`${locale}:${slug}`, { locale, slug });
       continue;
     }
@@ -94,25 +99,41 @@ export async function navigationLinksResolve(items: Link[]) {
   const [pages, articles, products, portfolio] = await Promise.all([
     pageTargets.size
       ? db.pageTranslation.findMany({
-          where: { OR: [...pageTargets.values()], page: { status: "PUBLISHED" } },
+          where: {
+            OR: [...pageTargets.values()],
+            isPublished: true,
+            page: { status: "PUBLISHED" },
+          },
           select: { locale: true, slug: true },
         })
       : [],
     articleTargets.size
       ? db.postTranslation.findMany({
-          where: { OR: [...articleTargets.values()], post: { status: "PUBLISHED" } },
+          where: {
+            OR: [...articleTargets.values()],
+            isPublished: true,
+            post: { status: "PUBLISHED" },
+          },
           select: { locale: true, slug: true },
         })
       : [],
     productTargets.size
       ? db.productTranslation.findMany({
-          where: { OR: [...productTargets.values()], product: { status: "PUBLISHED" } },
+          where: {
+            OR: [...productTargets.values()],
+            isPublished: true,
+            product: { status: "PUBLISHED" },
+          },
           select: { locale: true, slug: true },
         })
       : [],
     portfolioTargets.size
       ? db.portfolioTranslation.findMany({
-          where: { OR: [...portfolioTargets.values()], project: { status: "PUBLISHED" } },
+          where: {
+            OR: [...portfolioTargets.values()],
+            isPublished: true,
+            project: { status: "PUBLISHED" },
+          },
           select: { locale: true, slug: true },
         })
       : [],

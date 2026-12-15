@@ -8,6 +8,7 @@ const nav: [string, string, IconName, string][] = [
   ["Pages", "/pages", "pages", "content.read"],
   ["News & Articles", "/articles", "articles", "content.read"],
   ["Translation Manager", "/translations", "navigation", "content.read"],
+  ["Redirects", "/redirects", "navigation", "redirects.manage"],
   ["Products", "/products", "portfolio", "content.read"],
   ["Portfolio", "/portfolio", "portfolio", "content.read"],
   ["Downloads", "/downloads", "downloads", "content.read"],

@@ -48,6 +48,11 @@ function validTranslations(value: unknown): value is Array<Record<string, unknow
       if (typeof translation[field] === "string" && (translation[field] as string).length > max)
         return false;
     }
+    if (
+      translation.isPublished !== undefined &&
+      typeof translation.isPublished !== "boolean"
+    )
+      return false;
     seen.add(String(translation.locale));
     return true;
   });
@@ -182,6 +187,7 @@ export async function POST(request: Request) {
               typeof translation.seoDescription === "string"
                 ? translation.seoDescription.trim() || null
                 : null,
+            isPublished: status === "PUBLISHED" && translation.isPublished !== false,
           })),
         },
         gallery: {
@@ -201,8 +207,12 @@ export async function POST(request: Request) {
       entityId: project.id,
       userId: user.id,
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ project }, { status: 201 });
+    const revalidation = await revalidatePublicWebsite({
+      reason: status === "PUBLISHED" ? "portfolio-published" : "portfolio-created",
+      entityType: "PortfolioProject",
+      entityId: project.id,
+    });
+    return NextResponse.json({ project, revalidation }, { status: 201 });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json({ error: "Slug portfolio sudah dipakai." }, { status: 409 });
@@ -243,6 +253,13 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Tidak memiliki izin publikasi." }, { status: 403 });
   if (body.translations !== undefined && !validTranslations(body.translations))
     return NextResponse.json({ error: "Terjemahan portfolio tidak valid." }, { status: 400 });
+  if (
+    body.translations?.some(
+      (translation: Record<string, unknown>) => translation.isPublished !== undefined,
+    ) &&
+    !hasPermission(user, "content.publish")
+  )
+    return NextResponse.json({ error: "Tidak memiliki izin publikasi." }, { status: 403 });
   if (body.gallery !== undefined && !validGallery(body.gallery))
     return NextResponse.json({ error: "Galeri portfolio tidak valid." }, { status: 400 });
   if (
@@ -303,6 +320,10 @@ export async function PATCH(request: Request) {
                   typeof translation.seoDescription === "string"
                     ? translation.seoDescription.trim() || null
                     : null,
+                isPublished:
+                  typeof translation.isPublished === "boolean"
+                    ? translation.isPublished
+                    : current.status === "PUBLISHED",
               },
               update: {
                 title: (translation.title as string).trim(),
@@ -323,6 +344,9 @@ export async function PATCH(request: Request) {
                   typeof translation.seoDescription === "string"
                     ? translation.seoDescription.trim() || null
                     : null,
+                ...(typeof translation.isPublished === "boolean"
+                  ? { isPublished: translation.isPublished }
+                  : {}),
               },
             });
           }
@@ -342,6 +366,12 @@ export async function PATCH(request: Request) {
         }
         const status = body.status ?? current.status;
         const statusChanged = status !== current.status;
+        if (body.status !== undefined) {
+          await tx.portfolioTranslation.updateMany({
+            where: { projectId: body.id },
+            data: { isPublished: body.status === "PUBLISHED" },
+          });
+        }
         return tx.portfolioProject.update({
           where: { id: body.id },
           data: {
@@ -367,8 +397,12 @@ export async function PATCH(request: Request) {
       entityId: project.id,
       userId: user.id,
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ project });
+    const revalidation = await revalidatePublicWebsite({
+      reason: body.status === "PUBLISHED" ? "portfolio-published" : "portfolio-updated",
+      entityType: "PortfolioProject",
+      entityId: project.id,
+    });
+    return NextResponse.json({ project, revalidation });
   } catch (error) {
     if ((error as { code?: string })?.code === "P2002")
       return NextResponse.json({ error: "Slug portfolio sudah dipakai." }, { status: 409 });
@@ -391,6 +425,10 @@ export async function DELETE(request: Request) {
     entityId: id,
     userId: user.id,
   });
-  await revalidatePublicWebsite();
-  return NextResponse.json({ ok: true });
+  const revalidation = await revalidatePublicWebsite({
+    reason: "portfolio-deleted",
+    entityType: "PortfolioProject",
+    entityId: id,
+  });
+  return NextResponse.json({ ok: true, revalidation });
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { publicSaveFeedback } from "../lib/revalidation-message";
 
 type ProductTranslation = {
   id?: string;
@@ -14,6 +15,7 @@ type ProductTranslation = {
   useCases: string[];
   seoTitle: string | null;
   seoDescription: string | null;
+  isPublished?: boolean;
 };
 type Product = {
   id: string;
@@ -38,6 +40,7 @@ const blankTranslation = (locale: "id" | "en"): TranslationDraft => ({
   useCases: [],
   seoTitle: "",
   seoDescription: "",
+  isPublished: false,
 });
 const lines = (items: string[]) => items.join("\n");
 const fromLines = (value: string) =>
@@ -93,6 +96,7 @@ export function ProductPanel({
         useCases: translation.useCases,
         seoTitle: translation.seoTitle ?? "",
         seoDescription: translation.seoDescription ?? "",
+        isPublished: translation.isPublished,
       };
     });
     setTranslations(next);
@@ -120,8 +124,9 @@ export function ProductPanel({
       key,
       status,
       featuredImageId: imageId || null,
-      translations: (["id", "en"] as const)
-        .map((locale) => translations[locale])
+       translations: (["id", "en"] as const)
+         .map((locale) => translations[locale])
+         .map((translation) => (canPublish ? translation : { ...translation, isPublished: undefined }))
         .filter((translation) => translation.title.trim() && translation.slug.trim()),
     };
     try {
@@ -138,7 +143,7 @@ export function ProductPanel({
       );
       setActive(saved);
       setShowEditor(true);
-      setMessage("Produk tersimpan.");
+       setMessage(publicSaveFeedback(data, "Produk tersimpan."));
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
     } finally {
@@ -164,7 +169,7 @@ export function ProductPanel({
       setActive(null);
       setShowEditor(false);
     }
-    setMessage("Produk dihapus.");
+    setMessage(publicSaveFeedback(data, "Produk dihapus."));
   }
 
   async function publish(product: Product) {
@@ -181,6 +186,12 @@ export function ProductPanel({
     if (!response.ok) return setMessage(data.error ?? "Status produk gagal diubah.");
     setProducts((current) => current.map((item) => (item.id === product.id ? data.product : item)));
     if (active?.id === product.id) start(data.product);
+    setMessage(
+      publicSaveFeedback(
+        data,
+        product.status === "PUBLISHED" ? "Produk dikembalikan ke draft." : "Produk dipublikasikan.",
+      ),
+    );
   }
 
   return (
@@ -302,6 +313,22 @@ export function ProductPanel({
           {(["id", "en"] as const).map((locale) => (
             <fieldset className="catalog-locale" key={locale}>
               <legend>{locale === "id" ? "Bahasa Indonesia" : "English"}</legend>
+              <label className="article-field">
+                <span>
+                  <input
+                    type="checkbox"
+                    checked={translations[locale].isPublished}
+                    disabled={!canPublish}
+                    onChange={(event) =>
+                      setTranslations((current) => ({
+                        ...current,
+                        [locale]: { ...current[locale], isPublished: event.target.checked },
+                      }))
+                    }
+                  />{" "}
+                  Publikasikan terjemahan
+                </span>
+              </label>
               <label className="article-field">
                 Judul
                 <input

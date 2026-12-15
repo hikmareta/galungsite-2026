@@ -16,7 +16,15 @@ publik, dan Prisma CLI.
 `WEB_REVALIDATION_SECRET` harus berupa random secret minimal 32 karakter dan
 diatur dengan nilai yang sama di server CMS dan website. CMS mengirim
 permintaan revalidation terautentikasi setelah perubahan konten atau navigasi.
-Website menolak permintaan tanpa bearer secret yang cocok.
+Website menolak permintaan tanpa bearer secret yang cocok. Secret ini tidak boleh
+menggunakan prefix `NEXT_PUBLIC_`. CMS mencoba request sampai tiga kali; jika
+website tetap tidak tersedia, data CMS tetap tersimpan dan UI menampilkan
+feedback agar operator dapat memulihkan revalidation.
+
+Website memakai cache server bertag untuk content page, artikel, taxonomy, dan
+navigasi dengan TTL lima menit. Endpoint `/api/revalidate` menghapus tag publik
+dan route cache setelah mutation CMS berhasil. Data publik selalu memakai filter
+`PUBLISHED`, sehingga invalidasi/cache tidak dapat membuat draft tampil.
 
 `DATABASE_URL` tidak boleh digunakan dalam Client Component atau diberi prefix
 `NEXT_PUBLIC_`. Secret autentikasi, object storage, webhook, dan preview token

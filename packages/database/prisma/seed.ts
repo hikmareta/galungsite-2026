@@ -17,6 +17,7 @@ const permissions = [
   "navigation.manage",
   "audit.read",
   "contact.manage",
+  "redirects.manage",
 ];
 async function main() {
   const defaultCategories = [

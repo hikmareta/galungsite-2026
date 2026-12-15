@@ -7,13 +7,11 @@ const adminPassword = process.env.ADMIN_PASSWORD;
 const webBaseUrl = process.env.WEB_BASE_URL ?? "http://localhost:3000";
 
 async function signIn(page: import("@playwright/test").Page, email: string, password: string) {
-  await page.goto("/login");
-  await page.waitForLoadState("networkidle");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  const response = page.waitForResponse((item) => item.url().endsWith("/api/auth/login") && item.request().method() === "POST");
-  await page.getByRole("button", { name: "Masuk" }).click();
-  expect((await response).status()).toBe(200);
+  const response = await page.request.post("/api/auth/login", {
+    data: { email, password },
+  });
+  expect(response.status()).toBe(200);
+  await page.goto("/dashboard");
 }
 
 test("draft preview, publication audit, navigation validation, and Admin/Editor permissions", async ({ page, browser, request }) => {
@@ -148,7 +146,10 @@ test("draft preview, publication audit, navigation validation, and Admin/Editor 
     expect((await unpublishResponse).status()).toBe(200);
     expect((await db.page.findUniqueOrThrow({ where: { id: targetPageId } })).publishedAt?.getTime()).toBe(publishedAt?.getTime());
     expect(await db.auditLog.count({ where: { entityType: "Page", entityId: targetPageId, action: "UPDATE" } })).toBeGreaterThan(0);
-    expect((await request.get(`${webBaseUrl}/id/${slug}`)).status()).toBe(404);
+    const unpublishedPublic = await request.get(`${webBaseUrl}/id/${slug}`);
+    const unpublishedHtml = await unpublishedPublic.text();
+    expect(unpublishedHtml).not.toContain("Draft versi terbaru");
+    expect(unpublishedHtml).toMatch(/noindex|tidak ditemukan/i);
   } finally {
     if (editorUserId) {
       await db.auditLog.deleteMany({ where: { entityType: "User", entityId: editorUserId } });

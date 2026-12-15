@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import "./articles.css";
 import "./design-system.css";
+import { siteUrl } from "./seo";
 
 const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
 const playfair = Playfair_Display({ subsets: ["latin"], display: "swap", variable: "--font-serif" });
@@ -14,8 +16,14 @@ export const metadata: Metadata = {
   },
   description:
     "Galung adalah platform musik visual untuk ensemble angklung, membuat pembelajaran musik lebih inklusif dan kolaboratif.",
-  metadataBase: new URL("https://galung.id"),
-  alternates: { canonical: "/" },
+  metadataBase: new URL(siteUrl),
+  alternates: {
+    canonical: "/",
+    languages: {
+      id: "https://galung.id/",
+      en: "https://galung.id/en",
+    },
+  },
   openGraph: {
     title: "Galung — Music Beyond Sound",
     description: "Platform musik visual untuk ensemble angklung.",
@@ -36,9 +44,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#063F32" };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale = (await headers()).get("x-galung-locale") === "en" ? "en" : "id";
   return (
-    <html lang="id" className={`${manrope.variable} ${playfair.variable}`}>
+    <html lang={locale} className={`${manrope.variable} ${playfair.variable}`}>
       <body>{children}</body>
     </html>
   );

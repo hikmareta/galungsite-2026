@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { publicSaveFeedback } from "../lib/revalidation-message";
 
 type Product = { id: string; key: string; translations: { locale: string; title: string }[] };
 type Release = {
@@ -129,7 +130,7 @@ export function DownloadPanel({
       );
       setActive(release);
       setShowEditor(true);
-      setMessage("Informasi rilis tersimpan.");
+       setMessage(publicSaveFeedback(data, "Informasi rilis tersimpan."));
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
     } finally {
@@ -149,7 +150,7 @@ export function DownloadPanel({
       setActive(null);
       setShowEditor(false);
     }
-    setMessage("Rilis dihapus.");
+    setMessage(publicSaveFeedback(data, "Rilis dihapus."));
   }
   const textArea = (label: string, key: "systemRequirements" | "installationGuide" | "faq") => (
     <label className="article-field">

@@ -155,8 +155,12 @@ export async function POST(request: Request) {
       userId: user.id,
       metadata: { bucket, storageKey, checksum },
     });
-    await revalidatePublicWebsite();
-    return NextResponse.json({ media }, { status: 201 });
+    const revalidation = await revalidatePublicWebsite({
+      reason: "media-created",
+      entityType: "Media",
+      entityId: media.id,
+    });
+    return NextResponse.json({ media, revalidation }, { status: 201 });
   } catch {
     if (mediaId) await db.media.deleteMany({ where: { id: mediaId } });
     await supabaseAdmin.storage.from(bucket).remove([storageKey]);

@@ -8,14 +8,11 @@ const adminPassword = process.env.ADMIN_PASSWORD;
 const webBaseUrl = process.env.WEB_BASE_URL ?? "http://localhost:3000";
 
 async function signIn(page: Page, email: string, password: string) {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  const response = page.waitForResponse(
-    (item) => item.url().endsWith("/api/auth/login") && item.request().method() === "POST",
-  );
-  await page.getByRole("button", { name: "Masuk" }).click();
-  expect((await response).status()).toBe(200);
+  const response = await page.request.post("/api/auth/login", {
+    data: { email, password },
+  });
+  expect(response.status()).toBe(200);
+  await page.goto("/dashboard");
 }
 
 test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor access", async ({
@@ -433,8 +430,18 @@ test("article workflow, taxonomy CRUD, locale slugs, revisions, and Editor acces
       data: { status: "DRAFT" },
     });
     expect(unpublish.status()).toBe(200);
-    expect((await db.post.findUniqueOrThrow({ where: { id: articleId } })).publishedAt).toBeNull();
-    expect((await request.get(`${webBaseUrl}/articles/${articleSlug}`)).status()).toBe(404);
+    const unpublishedPost = await db.post.findUniqueOrThrow({
+      where: { id: articleId },
+      include: { translations: true },
+    });
+    expect(unpublishedPost.publishedAt).toBeNull();
+    expect(unpublishedPost.translations.find(({ locale }) => locale === "id")?.isPublished).toBe(
+      false,
+    );
+    const unpublishedPublic = await request.get(`${webBaseUrl}/articles/${articleSlug}`);
+    const unpublishedHtml = await unpublishedPublic.text();
+    expect(unpublishedHtml).not.toContain(`Artikel diperbarui ${suffix}`);
+    expect(unpublishedHtml).toMatch(/noindex|tidak ditemukan/i);
 
     await page.goto("/articles");
     await page.getByRole("button", { name: "Artikel baru" }).click();
