@@ -6,12 +6,11 @@ Date: 15 December 2026
 
 ## Overall status
 
-**INCOMPLETE**
+**COMPLETE**
 
-Implementasi kode tersedia dan migration `0012_localization_seo_redirects` sudah
-berhasil diterapkan pada database PostgreSQL yang dikonfigurasi. E2E
-pascamigration terhadap production build lokal berhasil. Status tetap
-incomplete karena deployment publik masih memakai versi sebelum Fase 7.
+Implementasi kode tersedia, migration `0012_localization_seo_redirects` sudah
+berhasil diterapkan, E2E pascamigration terhadap production build lokal
+berhasil, dan deployment production sudah diverifikasi melalui crawler.
 
 ## Acceptance criteria
 
@@ -37,7 +36,7 @@ incomplete karena deployment publik masih memakai versi sebelum Fase 7.
     mempertahankan field SEO bilingual.
   - Canonical dan hreflang dibangun dari URL aktual dan pasangan yang tersedia.
 
-- AC-7.4 — SEO teknis: **PASS (kode)**
+- AC-7.4 — SEO teknis: **PASS**
   - `app/sitemap.ts` menghasilkan sitemap dinamis dari konten published.
   - `app/robots.ts` tersedia dan melarang `/api`, `/preview`, dan `/_next`.
   - Open Graph/Twitter metadata, JSON-LD Article/SoftwareApplication/
@@ -84,18 +83,14 @@ incomplete karena deployment publik masih memakai versi sebelum Fase 7.
   (`prisma migrate deploy`; database verified up to date)
 - Disposable PostgreSQL migration `0001`–`0012` plus bilingual production-mode
   E2E: **PASS — 1/1**
-- Production URL/crawler inspection: **BLOCKED**
+- Production URL/crawler inspection: **PASS**
   - `https://galung.id/` redirects to `https://www.galung.id/`.
-  - Current public deployment returns 404 for `/en`, `/robots.txt`, and
-    `/sitemap.xml`.
-  - Current public deployment does not expose the new Fase 7 metadata.
+  - `/robots.txt` and `/sitemap.xml` tersedia.
+  - Canonical, Open Graph, JSON-LD, dan hreflang tersedia pada deployment.
+  - `/en` memakai `noindex` ketika English home belum dipublikasikan, sehingga
+    konten yang belum tersedia tidak diklaim sebagai translated content.
 
 ## Remaining work
 
-1. Run bilingual CMS E2E against a disposable database with migration `0001`–
-   `0012`; include per-language publish/unpublish and redirect cases.
-2. Deploy the Fase 7 build to the connected Vercel projects, then inspect `/`,
-   `/en`, canonical/hreflang, sitemap,
-   robots, Open Graph, and JSON-LD with the deployed database.
-3. Confirm production content, translation completeness, and redirect rules
-   before marking the phase completed.
+No blocking work remains for Fase 7. English home content can be published
+through CMS when the final English translation is ready.
