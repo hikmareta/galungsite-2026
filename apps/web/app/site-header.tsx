@@ -71,9 +71,7 @@ export function SiteHeader({
   return (
     <header className="site-header">
       <Link className="site-brand" href={homeHref} onClick={() => setOpen(false)}>
-        <span className="site-brand-mark" aria-hidden="true">
-          G
-        </span>
+        <span className="site-brand-mark" aria-hidden="true" />
         <span>galung</span>
       </Link>
       <button

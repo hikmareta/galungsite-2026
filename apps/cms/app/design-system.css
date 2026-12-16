@@ -47,10 +47,8 @@ a {
 .brand-mark {
   width: 34px;
   height: 34px;
-  border-radius: 50%;
-  background: var(--gold);
-  color: var(--deep-green);
-  font-family: var(--font-serif), Georgia, serif;
+  flex: 0 0 auto;
+  background: url("/brand/galung-mark.svg") center / contain no-repeat;
 }
 
 .brand strong {

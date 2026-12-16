@@ -72,16 +72,10 @@ a {
 }
 
 .site-brand-mark {
-  display: grid;
+  display: block;
   width: 28px;
   height: 28px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--gold);
-  color: var(--forest);
-  font-family: var(--font-sans), sans-serif;
-  font-size: 13px;
-  font-weight: 800;
+  background: url("/brand/galung-mark.svg") center / contain no-repeat;
 }
 
 .site-brand span:last-child {

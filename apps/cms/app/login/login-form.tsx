@@ -40,7 +40,7 @@ export function LoginForm() {
     <main className="login-page">
       <section className="login-card">
         <div className="brand login-brand">
-          <span className="brand-mark">G</span>
+          <span className="brand-mark" aria-hidden="true" />
           <div>
             <strong>galung</strong>
             <small>CONTENT STUDIO</small>

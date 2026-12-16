@@ -37,7 +37,7 @@ export function CmsShell({
     <div className="cms-shell">
       <aside id="cms-navigation" className={`sidebar ${open ? "sidebar-open" : ""}`}>
         <div className="brand">
-          <span className="brand-mark">G</span>
+          <span className="brand-mark" aria-hidden="true" />
           <div>
             <strong>galung</strong>
             <small>CONTENT STUDIO</small>

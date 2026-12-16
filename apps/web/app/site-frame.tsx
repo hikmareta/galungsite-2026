@@ -312,9 +312,7 @@ export async function SiteFrame({
       <footer className="site-footer">
         <div>
           <Link className="site-brand" href={homeHref}>
-            <span className="site-brand-mark" aria-hidden="true">
-              G
-            </span>
+            <span className="site-brand-mark" aria-hidden="true" />
             <span>galung</span>
           </Link>
           <p className="muted">Music for a more inclusive world.</p>
