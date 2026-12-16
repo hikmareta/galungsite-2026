@@ -13,10 +13,14 @@ export function InlineMediaUpload({
   onUploaded,
   onError,
   compact = false,
+  label = "Upload foto dari perangkat",
+  buttonLabel,
 }: {
   onUploaded: (media: UploadedImage) => void;
   onError?: (message: string) => void;
   compact?: boolean;
+  label?: string;
+  buttonLabel?: string;
 }) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -59,7 +63,7 @@ export function InlineMediaUpload({
       aria-busy={pending || undefined}
     >
       <label>
-        Upload foto dari perangkat
+        {label}
         <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" />
       </label>
       <label>
@@ -74,7 +78,7 @@ export function InlineMediaUpload({
         onClick={() => void upload()}
       >
         {pending && <span className="button-spinner" aria-hidden="true" />}
-        {pending ? "Mengunggah…" : compact ? "Unggah & sisipkan" : "Browse & upload"}
+        {pending ? "Mengunggah…" : (buttonLabel ?? (compact ? "Unggah & sisipkan" : "Browse & upload"))}
       </button>
       {message && <small role="status">{message}</small>}
     </div>

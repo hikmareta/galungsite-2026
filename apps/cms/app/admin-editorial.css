@@ -124,6 +124,26 @@
   color: var(--muted);
 }
 
+.article-cover-upload {
+  display: grid;
+  gap: 10px;
+  grid-column: 1 / -1;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffefa;
+}
+
+.article-cover-upload > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.article-cover-upload > div:first-child small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 @media (max-width: 700px) {
   .inline-media-upload {
     grid-template-columns: 1fr;

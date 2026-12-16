@@ -57,14 +57,12 @@ export function ArticlesPanel({
   initialArticles,
   categories,
   tags,
-  media,
   canCreate,
   canUpdate,
   canDelete,
   canPublish,
 }: Props) {
   const [articles, setArticles] = useState(initialArticles);
-  const [mediaItems, setMediaItems] = useState(media);
   const [active, setActive] = useState<Article | null>(null);
   const [locale, setLocale] = useState<"id" | "en">("id");
   const [html, setHtml] = useState("");
@@ -72,7 +70,6 @@ export function ArticlesPanel({
   const [message, setMessage] = useState("");
   const [revisions, setRevisions] = useState<Revision[]>([]);
   const [revisionMessage, setRevisionMessage] = useState("");
-  const [imageChoice, setImageChoice] = useState("");
   const [featuredImageId, setFeaturedImageId] = useState("");
   const [pending, setPending] = useState(false);
   const editor = useRef<HTMLDivElement>(null);
@@ -434,39 +431,6 @@ export function ArticlesPanel({
               >
                 Tautan
               </button>
-              <select
-                aria-label="Pilih gambar dari Media Library"
-                value={imageChoice}
-                onChange={(event) => setImageChoice(event.target.value)}
-              >
-                <option value="">Pilih gambar…</option>
-                {mediaItems.map((image) => (
-                  <option value={image.id} key={image.id}>
-                    {image.altText || image.filename}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                aria-label="Tambahkan gambar dengan caption"
-                onClick={() => {
-                  const selectedImage = mediaItems.find((image) => image.id === imageChoice);
-                  if (!selectedImage?.url)
-                    return setMessage("Pilih gambar publik dari Media Library terlebih dahulu.");
-                  insertImage(selectedImage);
-                }}
-              >
-                Gambar
-              </button>
-              <InlineMediaUpload
-                compact
-                onUploaded={(uploaded) => {
-                  setMediaItems((current) => [uploaded, ...current]);
-                  setImageChoice(uploaded.id);
-                  insertImage(uploaded);
-                }}
-                onError={setMessage}
-              />
             </div>
             <div
               key={`${active.id}-${locale}`}
@@ -481,31 +445,25 @@ export function ArticlesPanel({
             />
           </fieldset>
           <div className="article-meta-grid">
-            <label className="article-field">
-              Foto kartu berita
-              <select
-                name="featuredImageId"
-                value={featuredImageId}
-                onChange={(event) => setFeaturedImageId(event.target.value)}
-              >
-                <option value="">Gunakan gambar pertama dalam artikel</option>
-                {mediaItems.map((image) => (
-                  <option value={image.id} key={image.id}>
-                    {image.altText || image.filename}
-                  </option>
-                ))}
-              </select>
-              <small>
-                Foto ini dipakai pada kartu berita di halaman utama dan daftar artikel.
-              </small>
-            </label>
-            <InlineMediaUpload
-              onUploaded={(uploaded) => {
-                setMediaItems((current) => [uploaded, ...current]);
-                setFeaturedImageId(uploaded.id);
-              }}
-              onError={setMessage}
-            />
+            <div className="article-cover-upload">
+              <div>
+                <strong>Foto artikel</strong>
+                <small>
+                  Satu foto ini otomatis menjadi cover kartu berita di halaman utama dan
+                  dimasukkan ke isi artikel.
+                </small>
+              </div>
+              <InlineMediaUpload
+                label="Pilih foto dari perangkat"
+                buttonLabel="Unggah foto artikel"
+                onUploaded={(uploaded) => {
+                  setFeaturedImageId(uploaded.id);
+                  insertImage(uploaded);
+                }}
+                onError={setMessage}
+              />
+              {featuredImageId && <small className="form-notice">Foto cover siap disimpan.</small>}
+            </div>
             <fieldset className="article-choice">
               <legend>Kategori</legend>
               {categories.length ? (
