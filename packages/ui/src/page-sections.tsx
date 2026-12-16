@@ -6,6 +6,7 @@ type ArticleCard = {
   excerpt: string | null;
   slug: string;
   image?: string | null;
+  imageAlt?: string | null;
   date?: string | null;
 };
 type Props = {
@@ -254,7 +255,7 @@ export function PageSections({ sections, className, articles = [], articleBaseUr
                         {article.image && (
                           <Image
                             src={article.image}
-                            alt=""
+                            alt={article.imageAlt || ""}
                             width={900}
                             height={650}
                             unoptimized={article.image.startsWith("http")}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { publicSaveFeedback } from "../lib/revalidation-message";
+import { InlineMediaUpload } from "../components/inline-media-upload";
 
 type Translation = {
   id: string;
@@ -63,6 +64,7 @@ export function ArticlesPanel({
   canPublish,
 }: Props) {
   const [articles, setArticles] = useState(initialArticles);
+  const [mediaItems, setMediaItems] = useState(media);
   const [active, setActive] = useState<Article | null>(null);
   const [locale, setLocale] = useState<"id" | "en">("id");
   const [html, setHtml] = useState("");
@@ -387,7 +389,7 @@ export function ArticlesPanel({
                 onChange={(event) => setImageChoice(event.target.value)}
               >
                 <option value="">Pilih gambar…</option>
-                {media.map((image) => (
+                {mediaItems.map((image) => (
                   <option value={image.id} key={image.id}>
                     {image.altText || image.filename}
                   </option>
@@ -397,7 +399,7 @@ export function ArticlesPanel({
                 type="button"
                 aria-label="Tambahkan gambar dengan caption"
                 onClick={() => {
-                  const selectedImage = media.find((image) => image.id === imageChoice);
+                  const selectedImage = mediaItems.find((image) => image.id === imageChoice);
                   if (!selectedImage?.url)
                     return setMessage("Pilih gambar publik dari Media Library terlebih dahulu.");
                   const alt = window.prompt("Alt text gambar", "") ?? "";
@@ -434,16 +436,27 @@ export function ArticlesPanel({
           </fieldset>
           <div className="article-meta-grid">
             <label className="article-field">
-              Featured image
+              Foto kartu berita
               <select name="featuredImageId" defaultValue={active.featuredImage?.id ?? ""}>
-                <option value="">Tanpa gambar utama</option>
-                {media.map((image) => (
+                <option value="">Gunakan gambar pertama dalam artikel</option>
+                {mediaItems.map((image) => (
                   <option value={image.id} key={image.id}>
                     {image.altText || image.filename}
                   </option>
                 ))}
               </select>
+              <small>
+                Foto ini dipakai pada kartu berita di halaman utama dan daftar artikel. Kelola atau
+                unggah foto melalui Media Library terlebih dahulu.
+              </small>
             </label>
+            <InlineMediaUpload
+              onUploaded={(uploaded) => {
+                setMediaItems((current) => [uploaded, ...current]);
+                setImageChoice(uploaded.id);
+              }}
+              onError={setMessage}
+            />
             <fieldset className="article-choice">
               <legend>Kategori</legend>
               {categories.length ? (

@@ -5,6 +5,27 @@ export type PublicLocale = "id" | "en";
 
 const PUBLIC_CACHE_SECONDS = 300;
 
+function firstArticleImage(body: unknown) {
+  const html =
+    typeof body === "string"
+      ? body
+      : body && typeof body === "object" && "html" in body && typeof body.html === "string"
+        ? body.html
+        : "";
+  const source = html.match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1];
+  return source && /^(https?:\/\/|\/(?!\/))/.test(source) ? source : null;
+}
+
+function firstArticleImageAlt(body: unknown) {
+  const html =
+    typeof body === "string"
+      ? body
+      : body && typeof body === "object" && "html" in body && typeof body.html === "string"
+        ? body.html
+        : "";
+  return html.match(/<img\b[^>]*\balt=["']([^"']*)["']/i)?.[1] ?? "";
+}
+
 export async function getActiveRedirect(source: string) {
   try {
     return await db.redirect.findFirst({
@@ -107,7 +128,7 @@ const getCachedPublishedArticles = unstable_cache(
       take,
       include: {
         translations: { where: { locale, isPublished: true } },
-        featuredImage: { select: { url: true } },
+        featuredImage: { select: { url: true, altText: true } },
       },
     });
     return posts.flatMap((post) => {
@@ -119,7 +140,8 @@ const getCachedPublishedArticles = unstable_cache(
               excerpt: translation.excerpt,
               slug: translation.slug,
               body: translation.body,
-              image: post.featuredImage?.url ?? null,
+              image: post.featuredImage?.url ?? firstArticleImage(translation.body),
+              imageAlt: post.featuredImage?.altText ?? firstArticleImageAlt(translation.body),
               date: post.publishedAt?.toISOString() ?? null,
             },
           ]

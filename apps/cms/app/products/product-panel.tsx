@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { publicSaveFeedback } from "../lib/revalidation-message";
+import { InlineMediaUpload } from "../components/inline-media-upload";
 
 type ProductTranslation = {
   id?: string;
@@ -65,6 +66,7 @@ export function ProductPanel({
   canPublish: boolean;
 }) {
   const [products, setProducts] = useState(initialProducts);
+  const [mediaItems, setMediaItems] = useState(media);
   const [active, setActive] = useState<Product | null>(null);
   const [showEditor, setShowEditor] = useState(false);
   const [key, setKey] = useState("");
@@ -291,13 +293,20 @@ export function ProductPanel({
             Gambar produk
             <select value={imageId} onChange={(event) => setImageId(event.target.value)}>
               <option value="">Tanpa gambar</option>
-              {media.map((item) => (
+              {mediaItems.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.altText || item.filename}
                 </option>
               ))}
             </select>
           </label>
+          <InlineMediaUpload
+            onUploaded={(uploaded) => {
+              setMediaItems((current) => [uploaded, ...current]);
+              setImageId(uploaded.id);
+            }}
+            onError={setMessage}
+          />
           <label className="article-field">
             Status
             <select

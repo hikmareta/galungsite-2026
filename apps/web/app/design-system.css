@@ -1045,7 +1045,11 @@ a {
 .homepage-sections .article-listing-section .page-cards article img {
   margin: 0 -18px 14px;
   width: calc(100% + 36px);
+  max-width: none;
+  height: 220px;
   border-radius: 0;
+  object-fit: cover;
+  object-position: center;
 }
 
 .homepage-sections .article-listing-section .page-cards article h3 {

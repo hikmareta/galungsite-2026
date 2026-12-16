@@ -2,30 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@galung/ui";
 import { redirect } from "next/navigation";
-import { db, Prisma } from "@galung/database";
+import { db } from "@galung/database";
 import { getSessionUser } from "@galung/auth";
 import { CmsShell } from "../components/cms-shell";
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ range?: string }>;
-}) {
-  const user = await getSessionUser();
-  if (!user) redirect("/login");
-  const filters = await searchParams;
-  const range = ["7d", "30d", "90d", "all"].includes(filters.range ?? "") ? filters.range! : "30d";
-  const days = range === "all" ? null : Number.parseInt(range, 10);
-  const databaseClock = days
-    ? await db.$queryRaw<Array<{ now: Date }>>(Prisma.sql`SELECT CURRENT_TIMESTAMP AS "now"`)
-    : [];
-  const fromDate =
-    days && databaseClock[0]
-      ? new Date(databaseClock[0].now.getTime() - days * 24 * 60 * 60 * 1000)
-      : null;
-
+async function getDashboardData(fromDate: Date | null) {
   const [
     pages,
     articles,
@@ -64,6 +47,68 @@ export default async function DashboardPage({
       },
     }),
   ]);
+  return {
+    pages,
+    articles,
+    publishedPages,
+    publishedArticles,
+    draftPages,
+    draftArticles,
+    media,
+    portfolioItems,
+    products,
+    activity,
+    recentPosts,
+  };
+}
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ range?: string }>;
+}) {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+  const filters = await searchParams;
+  const range = ["7d", "30d", "90d", "all"].includes(filters.range ?? "") ? filters.range! : "30d";
+  const days = range === "all" ? null : Number.parseInt(range, 10);
+  const fromDate = days ? new Date(Date.now() - days * 24 * 60 * 60 * 1000) : null;
+
+  let dashboardData: Awaited<ReturnType<typeof getDashboardData>> | null = null;
+  try {
+    dashboardData = await getDashboardData(fromDate);
+  } catch (error) {
+    console.error("[Galung CMS] Dashboard data query failed.", error);
+  }
+
+  if (!dashboardData) {
+    return (
+      <CmsShell user={user} title="Dashboard" breadcrumb="Overview">
+        <section className="panel empty-state">
+          <p className="eyebrow">DASHBOARD</p>
+          <h1>Data dashboard belum tersedia</h1>
+          <p className="muted">
+            Kami tidak dapat memuat ringkasan saat ini. Konten tetap dapat dikelola melalui
+            navigasi di samping. Detail teknis telah dicatat di server.
+          </p>
+        </section>
+      </CmsShell>
+    );
+  }
+
+  const {
+    pages,
+    articles,
+    publishedPages,
+    publishedArticles,
+    draftPages,
+    draftArticles,
+    media,
+    portfolioItems,
+    products,
+    activity,
+    recentPosts,
+  } = dashboardData;
 
   return (
     <CmsShell user={user} title="Dashboard" breadcrumb="Overview">

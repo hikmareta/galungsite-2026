@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { publicSaveFeedback } from "../lib/revalidation-message";
+import { InlineMediaUpload } from "../components/inline-media-upload";
 
 type Translation = {
   id?: string;
@@ -57,6 +58,7 @@ export function PortfolioPanel({
   canPublish: boolean;
 }) {
   const [projects, setProjects] = useState(initialProjects);
+  const [mediaItems, setMediaItems] = useState(media);
   const [active, setActive] = useState<Project | null>(null);
   const [showEditor, setShowEditor] = useState(false);
   const [category, setCategory] = useState("");
@@ -115,7 +117,7 @@ export function PortfolioPanel({
         .filter((item) => item.title.trim() && item.slug.trim()),
       gallery: galleryIds.map((mediaId) => ({
         mediaId,
-        altText: media.find((item) => item.id === mediaId)?.altText ?? "",
+        altText: mediaItems.find((item) => item.id === mediaId)?.altText ?? "",
         caption: "",
       })),
     };
@@ -289,17 +291,24 @@ export function PortfolioPanel({
             Cover image
             <select value={coverImageId} onChange={(event) => setCoverImageId(event.target.value)}>
               <option value="">Tanpa cover</option>
-              {media.map((item) => (
+              {mediaItems.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.altText || item.filename}
                 </option>
               ))}
             </select>
           </label>
+          <InlineMediaUpload
+            onUploaded={(uploaded) => {
+              setMediaItems((current) => [uploaded, ...current]);
+              setCoverImageId(uploaded.id);
+            }}
+            onError={setMessage}
+          />
           <fieldset className="catalog-locale">
             <legend>Galeri media</legend>
             <div className="portfolio-media-choices">
-              {media.map((item) => (
+              {mediaItems.map((item) => (
                 <label key={item.id}>
                   <input
                     type="checkbox"
