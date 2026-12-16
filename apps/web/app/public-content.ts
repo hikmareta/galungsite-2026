@@ -123,37 +123,36 @@ const getCachedNavigation = unstable_cache(
   { tags: ["cms:public", "cms:navigation", "cms:pages"], revalidate: PUBLIC_CACHE_SECONDS },
 );
 
-const getCachedPublishedArticles = unstable_cache(
-  async (locale: PublicLocale, take: number) => {
-    const posts = await db.post.findMany({
-      where: { status: "PUBLISHED", translations: { some: { locale, isPublished: true } } },
-      orderBy: { publishedAt: "desc" },
-      take,
-      include: {
-        translations: { where: { locale, isPublished: true } },
-        featuredImage: { select: { url: true, altText: true } },
-      },
-    });
-    return posts.flatMap((post) => {
-      const translation = post.translations[0];
-      return translation
-        ? [
-            {
-              title: translation.title,
-              excerpt: translation.excerpt,
-              slug: translation.slug,
-              body: translation.body,
-              image: post.featuredImage?.url ?? firstArticleImage(translation.body),
-              imageAlt: post.featuredImage?.altText ?? firstArticleImageAlt(translation.body),
-              date: post.publishedAt?.toISOString() ?? null,
-            },
-          ]
-        : [];
-    });
-  },
-  ["public-published-articles"],
-  { tags: ["cms:public", "cms:articles", "cms:taxonomy"], revalidate: PUBLIC_CACHE_SECONDS },
-);
+// The homepage news cards must always reflect an editor's latest cover photo.
+// Keep this lightweight query uncached so a missed cross-deployment webhook
+// cannot leave a card without an image.
+const getPublishedArticlesFresh = async (locale: PublicLocale, take: number) => {
+  const posts = await db.post.findMany({
+    where: { status: "PUBLISHED", translations: { some: { locale, isPublished: true } } },
+    orderBy: { publishedAt: "desc" },
+    take,
+    include: {
+      translations: { where: { locale, isPublished: true } },
+      featuredImage: { select: { url: true, altText: true } },
+    },
+  });
+  return posts.flatMap((post) => {
+    const translation = post.translations[0];
+    return translation
+      ? [
+          {
+            title: translation.title,
+            excerpt: translation.excerpt,
+            slug: translation.slug,
+            body: translation.body,
+            image: post.featuredImage?.url ?? firstArticleImage(translation.body),
+            imageAlt: post.featuredImage?.altText ?? firstArticleImageAlt(translation.body),
+            date: post.publishedAt?.toISOString() ?? null,
+          },
+        ]
+      : [];
+  });
+};
 
 const getPublishedArticleBySlugFresh = async (locale: PublicLocale, slug: string) =>
   db.postTranslation.findFirst({
@@ -269,7 +268,7 @@ export function getPublicNavigation(locale: PublicLocale) {
 
 export async function getPublishedArticles(locale: PublicLocale, take = 24) {
   try {
-    return await getCachedPublishedArticles(locale, Math.min(Math.max(take, 1), 100));
+    return await getPublishedArticlesFresh(locale, Math.min(Math.max(take, 1), 100));
   } catch {
     console.error("[Galung web] Published article lookup failed.");
     return [];

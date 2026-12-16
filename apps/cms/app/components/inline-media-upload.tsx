@@ -15,12 +15,14 @@ export function InlineMediaUpload({
   compact = false,
   label = "Upload foto dari perangkat",
   buttonLabel,
+  autoUpload = false,
 }: {
   onUploaded: (media: UploadedImage) => void;
   onError?: (message: string) => void;
   compact?: boolean;
   label?: string;
   buttonLabel?: string;
+  autoUpload?: boolean;
 }) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -29,7 +31,10 @@ export function InlineMediaUpload({
 
   async function upload() {
     const file = fileInput.current?.files?.[0];
-    if (!(file instanceof File) || !file.size) return;
+    if (!(file instanceof File) || !file.size) {
+      setMessage("Pilih file foto terlebih dahulu.");
+      return;
+    }
     const form = new FormData();
     form.set("file", file);
     form.set("altText", altInput.current?.value ?? "");
@@ -64,7 +69,14 @@ export function InlineMediaUpload({
     >
       <label>
         {label}
-        <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" />
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={() => {
+            if (autoUpload) void upload();
+          }}
+        />
       </label>
       <label>
         Alt text
@@ -78,7 +90,9 @@ export function InlineMediaUpload({
         onClick={() => void upload()}
       >
         {pending && <span className="button-spinner" aria-hidden="true" />}
-        {pending ? "Mengunggah…" : (buttonLabel ?? (compact ? "Unggah & sisipkan" : "Browse & upload"))}
+        {pending
+          ? "Mengunggah…"
+          : (buttonLabel ?? (compact ? "Unggah & sisipkan" : "Browse & upload"))}
       </button>
       {message && <small role="status">{message}</small>}
     </div>

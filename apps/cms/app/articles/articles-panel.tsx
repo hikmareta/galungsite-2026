@@ -455,7 +455,8 @@ export function ArticlesPanel({
               </div>
               <InlineMediaUpload
                 label="Pilih foto dari perangkat"
-                buttonLabel="Unggah foto artikel"
+                buttonLabel="Unggah ulang foto"
+                autoUpload
                 onUploaded={(uploaded) => {
                   setFeaturedImageId(uploaded.id);
                   insertImage(uploaded);

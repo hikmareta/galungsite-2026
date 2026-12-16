@@ -144,6 +144,11 @@
   font-size: 12px;
 }
 
+.article-cover-upload .inline-media-upload > small[role="status"] {
+  color: #096454;
+  font-weight: 700;
+}
+
 @media (max-width: 700px) {
   .inline-media-upload {
     grid-template-columns: 1fr;
