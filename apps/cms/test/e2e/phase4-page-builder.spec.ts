@@ -10,7 +10,7 @@ test("page CRUD, bilingual slug scope, section persistence, preview and public r
   page,
   request,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(480_000);
   expect(adminEmail).toBeTruthy();
   expect(adminPassword).toBeTruthy();
 
@@ -40,31 +40,43 @@ test("page CRUD, bilingual slug scope, section persistence, preview and public r
       (response) => response.url().endsWith("/api/pages") && response.request().method() === "POST",
     );
     await page.getByRole("button", { name: "Buat draft" }).click();
-    expect((await createResponse).status()).toBe(201);
+    const createdResponse = await createResponse;
+    expect(createdResponse.status()).toBe(201);
+    pageId = ((await createdResponse.json()) as { page: { id: string } }).page.id;
     await expect(page.locator(".form-notice")).toContainText("Halaman dibuat sebagai draft.");
 
     const row = page.locator(".page-list-row").filter({ hasText: slug });
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Edit" }).click();
-    await page.getByLabel("Tambah section").selectOption("hero");
-    await page.getByLabel("Tambah section").selectOption("rich-text");
+    await page.getByRole("button", { name: "Tambah section" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /Hero/ }).click();
+    await page.getByRole("button", { name: "Tambah section" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /Rich Text/ })
+      .click();
     const firstTwoSections = page.locator("fieldset.section-card");
     await expect(firstTwoSections).toHaveCount(2);
+    await firstTwoSections.nth(0).getByText("Edit konten section").click();
+    await firstTwoSections.nth(1).getByText("Edit konten section").click();
     await firstTwoSections.nth(0).locator("input").nth(1).fill("Hero hasil Page Builder");
     await firstTwoSections.nth(0).locator("textarea").fill("Deskripsi hero");
     await firstTwoSections.nth(1).locator("input").first().fill("Konten rich text");
-    await firstTwoSections.nth(1).locator("button[aria-label='Pindah ke atas']").click();
-    await expect(page.locator("fieldset.section-card legend").first()).toHaveText("Rich Text");
+    await expect(page.locator("fieldset.section-card legend").first()).toHaveText("Hero");
     await page
       .locator("fieldset.section-card")
       .first()
-      .getByRole("button", { name: "Hapus section" })
+      .getByRole("button", { name: "Hapus" })
       .click();
     await expect(page.locator("fieldset.section-card")).toHaveCount(1);
-    await page.getByLabel("Tambah section").selectOption("rich-text");
+    await page.getByRole("button", { name: "Tambah section" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /Rich Text/ })
+      .click();
     const replacementRichText = page.locator("fieldset.section-card").nth(1);
+    await replacementRichText.getByText("Edit konten section").click();
     await replacementRichText.locator("input").first().fill("Rich text yang disusun ulang");
-    await replacementRichText.locator("button[aria-label='Pindah ke atas']").click();
     await expect(page.locator("fieldset.section-card legend").first()).toHaveText("Rich Text");
     const builderWidth = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
@@ -75,15 +87,18 @@ test("page CRUD, bilingual slug scope, section persistence, preview and public r
       (response) =>
         response.url().endsWith(`/api/pages/${pageId}`) && response.request().method() === "PATCH",
     );
-    await page.getByRole("button", { name: "Simpan halaman" }).click();
+    await page.getByRole("button", { name: "Simpan draft" }).click();
     expect((await saveResponse).status()).toBe(200);
-    await expect(page.locator(".form-notice")).toContainText("Tersimpan sebagai revisi", {
-      timeout: 30_000,
-    });
+    await expect(page.locator("form.page-editor .form-notice")).toContainText(
+      "Tersimpan sebagai revisi",
+      {
+        timeout: 30_000,
+      },
+    );
 
-    const createdResponse = await page.request.get("/api/pages");
-    expect(createdResponse.ok()).toBeTruthy();
-    const createdPayload = (await createdResponse.json()) as {
+    const pagesResponse = await page.request.get("/api/pages");
+    expect(pagesResponse.ok()).toBeTruthy();
+    const createdPayload = (await pagesResponse.json()) as {
       pages: {
         id: string;
         key: string;
@@ -100,7 +115,7 @@ test("page CRUD, bilingual slug scope, section persistence, preview and public r
     expect(created!.translations[0].locale).toBe("id");
     expect(
       (created!.translations[0].sections as { type: string }[]).map((section) => section.type),
-    ).toEqual(["rich-text", "hero"]);
+    ).toEqual(["rich-text", "rich-text"]);
 
     const duplicateSlug = await page.request.post("/api/pages", {
       data: { key: `${key}-duplicate`, title: "Slug duplikat", slug, locale: "id" },

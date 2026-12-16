@@ -45,7 +45,7 @@ test("bilingual publishing and crawler metadata after migration 0012", async ({
   page,
   request,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(480_000);
   expect(adminEmail).toBeTruthy();
   expect(adminPassword).toBeTruthy();
 

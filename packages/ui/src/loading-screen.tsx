@@ -1,7 +1,7 @@
 export function LoadingScreen() {
   return (
-    <main className="galung-loading-screen" role="status" aria-live="polite" aria-busy="true">
-      <div className="galung-loading-content">
+    <main className="galung-loading-screen">
+      <div className="galung-loading-content" role="status" aria-live="polite" aria-busy="true">
         <svg
           className="angklung-loader-art"
           viewBox="0 0 96 112"

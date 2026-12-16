@@ -90,6 +90,11 @@ pnpm lint
 pnpm typecheck
 ```
 
+Script `dev`, `build`, `start`, dan CMS `test:e2e` memuat environment dari process terlebih dahulu,
+lalu memakai `.env` root atau `packages/database/.env` lokal sebagai fallback. File tersebut tetap
+di-ignore dan tidak boleh di-commit. Pada CI/Vercel, environment harus diinjeksi oleh provider;
+fallback lokal tidak menggantikan konfigurasi secret production.
+
 ## PATH dan permission
 
 Direktori yang diperlukan sudah ditambahkan ke User PATH:

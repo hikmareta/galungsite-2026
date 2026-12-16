@@ -1,33 +1,16 @@
 import { spawn, spawnSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
 import { createConnection } from "node:net";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadLocalEnv } from "./load-local-env.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const node = process.execPath;
-const environment = { ...process.env };
+const environment = await loadLocalEnv();
 const useRealServices = environment.PHASE5_USE_REAL_SERVICES === "true";
 const cmsPort = Number.parseInt(environment.PHASE5_CMS_PORT ?? "3001", 10);
 const webPort = Number.parseInt(environment.PHASE5_WEB_PORT ?? "3000", 10);
 const nextMode = environment.PHASE5_NEXT_MODE === "start" ? "start" : "dev";
-
-for (const envPath of [resolve(root, ".env"), resolve(root, "packages/database/.env")]) {
-  try {
-    const contents = await readFile(envPath, "utf8");
-    for (const line of contents.split(/\r?\n/)) {
-      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
-      if (!match || environment[match[1]] !== undefined) continue;
-      const raw = match[2];
-      environment[match[1]] =
-        (raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))
-          ? raw.slice(1, -1)
-          : raw;
-    }
-  } catch {
-    // Environment may be supplied by the caller instead of local dotenv files.
-  }
-}
 
 if (!environment.DATABASE_URL) {
   console.error("DATABASE_URL is required for the Phase 5 E2E fixture database.");

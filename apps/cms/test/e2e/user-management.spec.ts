@@ -71,7 +71,7 @@ test("Admin and Editor account, user, and permission flows", async ({ page, brow
     await editorPage.getByLabel("Email").fill(testEmail);
     await editorPage.getByLabel("Password").fill(initialPassword);
     await editorPage.getByRole("button", { name: "Masuk" }).click();
-    await expect(editorPage).toHaveURL("/");
+    await expect(editorPage).toHaveURL("/dashboard");
     await expect(
       editorPage
         .getByRole("navigation", { name: "Navigasi utama" })
@@ -88,9 +88,9 @@ test("Admin and Editor account, user, and permission flows", async ({ page, brow
     const deniedRoles = await editorPage.request.get("/api/roles");
     expect(deniedRoles.status()).toBe(403);
     await editorPage.goto("/users");
-    await expect(editorPage).toHaveURL("/");
+    await expect(editorPage).toHaveURL("/dashboard");
     await editorPage.goto("/roles");
-    await expect(editorPage).toHaveURL("/");
+    await expect(editorPage).toHaveURL("/dashboard");
 
     await editorPage.goto("/account");
     await editorPage.getByLabel("Nama").fill("Phase 3 Editor Profile");
@@ -111,7 +111,7 @@ test("Admin and Editor account, user, and permission flows", async ({ page, brow
     await editorPage.getByLabel("Email").fill(testEmail);
     await editorPage.getByLabel("Password").fill(replacementPassword);
     await editorPage.getByRole("button", { name: "Masuk" }).click();
-    await expect(editorPage).toHaveURL("/");
+    await expect(editorPage).toHaveURL("/dashboard");
   } finally {
     const testUsers = await db.user.findMany({
       where: { email: { startsWith: `phase3-ui-${suffix}@example.invalid` } },

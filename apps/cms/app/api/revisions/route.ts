@@ -4,6 +4,9 @@ import { db } from "@galung/database";
 import { getSessionUser, hasPermission, writeAuditLog } from "@galung/auth";
 import { sanitizeArticleHtml } from "../../../lib/article-content";
 import { revalidatePublicWebsite } from "../../lib/revalidate-web";
+
+const REVISION_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 15_000 };
+
 export async function GET(request: Request) {
   const user = await getSessionUser();
   if (!user || !hasPermission(user, "content.read"))
@@ -230,7 +233,7 @@ export async function POST(request: Request) {
             relatedTo: { set: relatedIds.map((id) => ({ id })) },
           },
         });
-      });
+      }, REVISION_TRANSACTION_OPTIONS);
       await writeAuditLog({
         action: restored.status === "PUBLISHED" ? "PUBLISH" : "UPDATE",
         entityType: "Post",
@@ -289,7 +292,7 @@ export async function POST(request: Request) {
       where: { id: translation.id },
       data: { title, description, sections },
     });
-  });
+  }, REVISION_TRANSACTION_OPTIONS);
   await writeAuditLog({
     action: "UPDATE",
     entityType: "Page",

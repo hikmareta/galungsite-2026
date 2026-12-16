@@ -21,7 +21,8 @@ test("Admin mobile dashboard layout and navigation", async ({ page }) => {
   expect((await loginResponse).status()).toBe(200);
   await expect(page).toHaveURL("/dashboard");
   await expect(page.getByRole("heading", { name: /Selamat datang/ })).toBeVisible();
-  await expect(page.getByText("Belum ada artikel.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ringkasan konten" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Latest News" })).toBeVisible();
 
   const overflow = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
@@ -49,9 +50,11 @@ test("Admin mobile dashboard layout and navigation", async ({ page }) => {
     .click();
   await expect(page).toHaveURL("/pages");
   await expect(page.getByRole("heading", { name: "Pages" })).toBeVisible();
-  await expect(page.getByText("Belum ada halaman.")).toBeVisible();
+  await expect(
+    page.getByText("Buat halaman, susun section, lalu preview dan publikasikan."),
+  ).toBeVisible();
   await expect(page.locator("#cms-navigation")).not.toHaveClass(/sidebar-open/);
-  await page.locator(".top-actions a").click();
+  await page.getByRole("link", { name: /Pengaturan profil/ }).click();
   await expect(page).toHaveURL("/account");
   await expect(page.getByRole("heading", { name: "Pengaturan akun" })).toBeVisible();
   await page.locator(".top-actions button").click();

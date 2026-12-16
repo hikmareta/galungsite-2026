@@ -1,6 +1,35 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { randomBytes } from "node:crypto";
+
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+function isCrossOriginMutation(request: NextRequest) {
+  if (!request.nextUrl.pathname.startsWith("/api/") || !MUTATING_METHODS.has(request.method))
+    return false;
+
+  const allowedOrigins = new Set([request.nextUrl.origin]);
+  const configuredCmsUrl = process.env.NEXT_PUBLIC_CMS_URL;
+  if (configuredCmsUrl) {
+    try {
+      allowedOrigins.add(new URL(configuredCmsUrl).origin);
+    } catch {
+      // An invalid public URL is handled by the application configuration checks.
+    }
+  }
+
+  const origin = request.headers.get("origin");
+  if (origin) return !allowedOrigins.has(origin);
+
+  const referer = request.headers.get("referer");
+  if (!referer) return false;
+  try {
+    return !allowedOrigins.has(new URL(referer).origin);
+  } catch {
+    return true;
+  }
+}
+
 export function proxy(request: NextRequest) {
   const nonce = randomBytes(16).toString("base64");
   const developmentScriptPolicy = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
@@ -20,6 +49,14 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
+  if (isCrossOriginMutation(request)) {
+    const response = NextResponse.json(
+      { error: "Origin request tidak diizinkan." },
+      { status: 403, headers: { "cache-control": "no-store" } },
+    );
+    response.headers.set("Content-Security-Policy", csp);
+    return response;
+  }
   const isProtectedRoute =
     request.nextUrl.pathname === "/dashboard" ||
     request.nextUrl.pathname.startsWith("/dashboard/") ||

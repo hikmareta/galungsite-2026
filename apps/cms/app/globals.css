@@ -883,6 +883,7 @@ button {
 }
 .preview-page {
   min-height: 100vh;
+  overflow-x: clip;
   background: #fff;
   color: #173d52;
 }
@@ -902,6 +903,13 @@ button {
   max-width: 1100px;
   margin: auto;
   padding: 32px 24px;
+  overflow-wrap: anywhere;
+}
+.preview-content,
+.preview-content *,
+.preview-content .page-section {
+  min-width: 0;
+  max-width: 100%;
 }
 .page-section {
   padding: clamp(32px, 6vw, 76px) 0;

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { absoluteUrl, siteUrl } from "./seo";
+import { absoluteUrl } from "./seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -9,6 +9,5 @@ export default function robots(): MetadataRoute.Robots {
       disallow: ["/api/", "/preview/", "/design-review", "/_next/"],
     },
     sitemap: absoluteUrl("/sitemap.xml"),
-    host: siteUrl,
   };
 }

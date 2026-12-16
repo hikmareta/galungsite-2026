@@ -1,15 +1,18 @@
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadLocalEnv } from "./load-local-env.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const node = process.execPath;
 const environment = {
-  ...process.env,
+  ...(await loadLocalEnv()),
   CMS_BASE_URL: process.env.CMS_BASE_URL ?? "http://localhost:3001",
   WEB_BASE_URL: process.env.WEB_BASE_URL ?? "http://localhost:3000",
   NEXT_PUBLIC_WEB_URL: process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000",
   NEXT_PUBLIC_CMS_URL: process.env.NEXT_PUBLIC_CMS_URL ?? "http://localhost:3001",
+  WEB_REVALIDATION_SECRET:
+    process.env.WEB_REVALIDATION_SECRET ?? "phase7-local-e2e-revalidation-secret-change-me-123456",
 };
 const nextCommand = process.env.PHASE7_E2E_SERVER === "production" ? "start" : "dev";
 
