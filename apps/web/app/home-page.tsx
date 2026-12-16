@@ -57,7 +57,17 @@ export async function HomePage({ locale }: { locale: "id" | "en" }) {
   let page: Awaited<ReturnType<typeof getPublishedHomePage>> = null;
   try {
     page = await getPublishedHomePage(locale);
-    if (Array.isArray(page?.sections)) sections = page.sections;
+    if (Array.isArray(page?.sections)) {
+      sections = page.sections.filter(
+        (section) =>
+          !(
+            section &&
+            typeof section === "object" &&
+            "type" in section &&
+            section.type === "team-profile"
+          ),
+      );
+    }
   } catch {
     lookupFailed = true;
     console.error("[Galung web] Published home lookup failed.");
