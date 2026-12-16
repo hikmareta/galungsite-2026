@@ -50,6 +50,18 @@ export function SiteHeader({
     const children = entries
       .filter((item) => item.parentId === parentId)
       .sort((a, b) => a.sortOrder - b.sortOrder);
+    if (
+      parentId === null &&
+      !children.some((item) => item.href.replace(/\/+$/, "") === "/pencipta-galung")
+    ) {
+      children.push({
+        id: "creator-profile",
+        parentId: null,
+        label: "Pencipta Galung",
+        href: "/pencipta-galung",
+        sortOrder: Number.MAX_SAFE_INTEGER,
+      });
+    }
     if (!children.length) return null;
     return (
       <ul>
@@ -89,7 +101,7 @@ export function SiteHeader({
         className={open ? "site-nav-open" : ""}
         aria-label={locale === "id" ? "Navigasi utama" : "Main navigation"}
       >
-        {items.length ? renderItems(items) : null}
+        {renderItems(items)}
       </nav>
       <div className="site-header-actions">
         <div
