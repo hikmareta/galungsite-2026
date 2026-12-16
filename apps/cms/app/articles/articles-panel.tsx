@@ -115,13 +115,11 @@ export function ArticlesPanel({
         /[&<>"']/g,
         (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!,
       );
-    editor.current?.focus();
-    document.execCommand(
-      "insertHTML",
-      false,
-      `<figure><img src="${escape(image.url)}" alt="${escape(image.altText ?? "")}"></figure>`,
-    );
-    setMessage("Gambar ditambahkan ke artikel.");
+    const figure = `<figure><img src="${escape(image.url)}" alt="${escape(image.altText ?? "")}"><figcaption>${escape(image.altText ?? "")}</figcaption></figure>`;
+    const nextHtml = `${editor.current?.innerHTML ?? html}${figure}`;
+    if (editor.current) editor.current.innerHTML = nextHtml;
+    setHtml(nextHtml);
+    setMessage("Gambar ditambahkan ke isi artikel. Klik Simpan perubahan untuk menerbitkannya.");
   }
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
