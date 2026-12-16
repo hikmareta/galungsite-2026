@@ -915,6 +915,134 @@ textarea:focus {
   color: var(--danger);
 }
 
+.guide-intro {
+  max-width: 880px;
+}
+
+.guide-intro > .muted {
+  max-width: 760px;
+}
+
+.guide-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.guide-index a {
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--deep-green);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.guide-index a:hover {
+  border-color: var(--gold);
+  background: #fff8e7;
+}
+
+.guide-notice {
+  display: grid;
+  gap: 5px;
+  margin: 28px 0;
+  padding: 18px 20px;
+  border-left: 4px solid var(--gold);
+  border-radius: 0 14px 14px 0;
+  background: #fff8e7;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.guide-notice strong {
+  color: var(--deep-green);
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.guide-card {
+  scroll-margin-top: 24px;
+  padding: 22px;
+}
+
+.guide-card-heading {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.guide-card-heading > span {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--sage);
+  color: var(--deep-green);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.guide-card h2 {
+  margin: 2px 0 5px;
+  font-size: 20px;
+}
+
+.guide-card-heading p,
+.guide-card ol {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.guide-card ol {
+  display: grid;
+  gap: 9px;
+  margin-top: 18px;
+  padding-left: 20px;
+}
+
+.guide-card li::marker {
+  color: var(--deep-green);
+  font-weight: 800;
+}
+
+.guide-access,
+.guide-tip {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.guide-access {
+  background: #e7eef3;
+  color: #315d79;
+}
+
+.guide-tip {
+  background: #e4f1e8;
+  color: #1d684b;
+}
+
+@media (max-width: 800px) {
+  .guide-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .page-editor,
 .article-editor,
 .media-library,

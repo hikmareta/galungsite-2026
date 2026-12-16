@@ -19,6 +19,7 @@ const nav: [string, string, IconName, string][] = [
   ["Company Identity", "/settings", "settings", "settings.manage"],
   ["Users & Roles", "/users", "users", "users.manage"],
   ["Activity Logs", "/activity-logs", "activity", "audit.read"],
+  ["Panduan CMS", "/panduan", "pages", "authenticated"],
   ["Profil", "/account", "profile", "authenticated"],
 ];
 export function CmsShell({
