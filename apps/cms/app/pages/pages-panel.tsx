@@ -958,12 +958,11 @@ export function PagesPanel({
                                 />
                               ) : (
                                 <input
-                                  type={
-                                    field.kind === "number"
-                                      ? "number"
-                                      : field.kind === "url" || field.kind === "image"
-                                        ? "url"
-                                        : "text"
+                                  type={field.kind === "number" ? "number" : "text"}
+                                  inputMode={
+                                    field.kind === "url" || field.kind === "image"
+                                      ? "url"
+                                      : undefined
                                   }
                                   value={valueText}
                                   onChange={(event) =>
