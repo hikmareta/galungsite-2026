@@ -3,7 +3,10 @@ import { db } from "@galung/database";
 
 export type PublicLocale = "id" | "en";
 
-const PUBLIC_CACHE_SECONDS = 300;
+// CMS-to-web revalidation is an optimization, not a requirement for correctness.
+// A short TTL guarantees that published changes recover automatically even when
+// the two deployments cannot reach each other for a moment.
+const PUBLIC_CACHE_SECONDS = 15;
 
 function firstArticleImage(body: unknown) {
   const html =

@@ -1,6 +1,8 @@
 # Environment variables
 
 `NEXT_PUBLIC_WEB_URL` dan `NEXT_PUBLIC_CMS_URL` digunakan untuk URL aplikasi.
+`WEB_URL` adalah URL server-only website publik yang dipakai CMS saat mengirim
+permintaan revalidasi; gunakan `https://galung.id` pada environment production.
 `NEXT_PUBLIC_CONTACT_EMAIL` mengisi tautan email kontak pada halaman pengumuman;
 atur nilainya di environment kedua aplikasi web dan CMS agar tombol kontak aktif.
 `DATABASE_URL` adalah server-only dan berisi connection string PostgreSQL untuk
@@ -26,6 +28,11 @@ Website menolak permintaan tanpa bearer secret yang cocok. Secret ini tidak bole
 menggunakan prefix `NEXT_PUBLIC_`. CMS mencoba request sampai tiga kali; jika
 website tetap tidak tersedia, data CMS tetap tersimpan dan UI menampilkan
 feedback agar operator dapat memulihkan revalidation.
+
+Untuk production, atur `WEB_URL` dan `WEB_REVALIDATION_SECRET` di project
+`galung-cms`; atur `WEB_REVALIDATION_SECRET` yang sama di `galung-web`.
+Jangan gunakan database production untuk `next dev` lokal: buat database
+development terpisah agar pool production tidak habis oleh proses lokal.
 
 Website memakai cache server bertag untuk content page, artikel, taxonomy, dan
 navigasi dengan TTL lima menit. Endpoint `/api/revalidate` menghapus tag publik

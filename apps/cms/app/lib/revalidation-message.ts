@@ -10,7 +10,16 @@ export function publicSaveFeedback(data: unknown, successMessage: string) {
       : null;
 
   if (revalidation?.ok === false) {
-    return `${successMessage} Website publik belum diperbarui. Periksa koneksi revalidation atau coba simpan ulang.`;
+    const reason = "reason" in revalidation ? revalidation.reason : "";
+    const action =
+      reason === "not_configured"
+        ? "Website akan menyegarkan data otomatis dalam beberapa detik."
+        : reason === "unauthorized"
+          ? "Website akan menyegarkan data otomatis dalam beberapa detik."
+          : reason === "website_unavailable"
+            ? "Website akan menyegarkan data otomatis dalam beberapa detik."
+            : "Website akan menyegarkan data otomatis dalam beberapa detik.";
+    return `${successMessage} Sinkronisasi cepat sedang tidak tersedia. ${action}`;
   }
   if (revalidation?.ok === true) return `${successMessage} Website publik berhasil diperbarui.`;
 
