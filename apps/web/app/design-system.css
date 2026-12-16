@@ -1166,14 +1166,60 @@ a {
 }
 
 .homepage-sections .page-hero {
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
   min-height: clamp(520px, 61vw, 720px);
   padding-top: clamp(72px, 8vw, 116px);
   padding-bottom: clamp(76px, 9vw, 132px);
+  background: var(--forest);
 }
 
 .homepage-sections .page-hero > img {
-  height: clamp(360px, 39vw, 560px);
-  border-radius: 20px;
+  position: absolute;
+  z-index: -3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.88) contrast(0.98);
+  box-shadow: none;
+}
+
+.homepage-sections .page-hero > div {
+  position: relative;
+  z-index: 2;
+  width: min(500px, 54%);
+}
+
+.homepage-sections .page-hero::before {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(5 52 41 / 97%) 0%,
+      rgb(5 57 45 / 91%) 32%,
+      rgb(5 57 45 / 60%) 54%,
+      rgb(5 57 45 / 15%) 76%,
+      transparent 100%
+    ),
+    linear-gradient(0deg, rgb(4 43 34 / 38%), transparent 54%);
+  content: "";
+  pointer-events: none;
+}
+
+.homepage-sections .page-hero::after {
+  z-index: 1;
+  top: 13%;
+  right: 29%;
+  width: clamp(150px, 17vw, 258px);
+  height: clamp(150px, 17vw, 258px);
+  border-color: rgb(242 214 139 / 52%);
+  opacity: 0.82;
 }
 
 .homepage-sections .feature-section {
@@ -2168,8 +2214,25 @@ a {
     padding-bottom: 86px;
   }
 
-  .homepage-sections .page-hero > img {
-    height: 300px;
+  .homepage-sections .page-hero > div {
+    width: min(100%, 470px);
+  }
+
+  .homepage-sections .page-hero::before {
+    background:
+      linear-gradient(
+        90deg,
+        rgb(5 52 41 / 94%) 0%,
+        rgb(5 57 45 / 75%) 58%,
+        rgb(5 57 45 / 33%) 100%
+      ),
+      linear-gradient(0deg, rgb(4 43 34 / 42%), transparent 60%);
+  }
+
+  .homepage-sections .page-hero::after {
+    right: -42px;
+    width: 160px;
+    height: 160px;
   }
 
   .homepage-sections .feature-section {
