@@ -68,6 +68,18 @@
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
 }
+.rich-toolbar .inline-media-upload {
+  width: 100%;
+  margin-top: 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 10px 0 0;
+  background: transparent;
+}
+.rich-toolbar .inline-media-upload-compact small {
+  grid-column: 1 / -1;
+}
 .rich-toolbar button {
   min-width: 34px;
   padding: 7px 9px;
@@ -110,6 +122,9 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+.article-meta-grid > * {
+  min-width: 0;
 }
 .article-choice {
   display: grid;

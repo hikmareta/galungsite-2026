@@ -73,6 +73,7 @@ export function ArticlesPanel({
   const [revisions, setRevisions] = useState<Revision[]>([]);
   const [revisionMessage, setRevisionMessage] = useState("");
   const [imageChoice, setImageChoice] = useState("");
+  const [pending, setPending] = useState(false);
   const editor = useRef<HTMLDivElement>(null);
   const translation = active?.translations.find((item) => item.locale === locale);
   const activeArticleId = active?.id;
@@ -105,6 +106,21 @@ export function ArticlesPanel({
     editor.current?.focus();
     document.execCommand(command, false, value);
   }
+  function insertImage(image: Image) {
+    if (!image.url) return setMessage("Gambar publik tidak tersedia.");
+    const escape = (value: string) =>
+      value.replace(
+        /[&<>"']/g,
+        (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!,
+      );
+    editor.current?.focus();
+    document.execCommand(
+      "insertHTML",
+      false,
+      `<figure><img src="${escape(image.url)}" alt="${escape(image.altText ?? "")}"></figure>`,
+    );
+    setMessage("Gambar ditambahkan ke artikel.");
+  }
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!active) return;
@@ -130,49 +146,69 @@ export function ArticlesPanel({
           }
         : {}),
     };
-    const response = await fetch(
-      active.id.startsWith("new:") ? "/api/articles" : `/api/articles/${active.id}`,
-      {
-        method: active.id.startsWith("new:") ? "POST" : "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      },
-    );
-    const data = await response.json();
-    if (!response.ok) return setMessage(data.error ?? "Artikel gagal disimpan.");
-    const article = data.article as Article;
-    setArticles((current) =>
-      active.id.startsWith("new:")
-        ? [article, ...current]
-        : current.map((item) => (item.id === article.id ? article : item)),
-    );
-    setActive(article);
-    setMessage(publicSaveFeedback(data, "Perubahan tersimpan. Revisi konten telah dicatat."));
+    setPending(true);
+    setMessage("Menyimpan artikel…");
+    try {
+      const response = await fetch(
+        active.id.startsWith("new:") ? "/api/articles" : `/api/articles/${active.id}`,
+        {
+          method: active.id.startsWith("new:") ? "POST" : "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) return setMessage(data.error ?? "Artikel gagal disimpan.");
+      const article = data.article as Article;
+      setArticles((current) =>
+        active.id.startsWith("new:")
+          ? [article, ...current]
+          : current.map((item) => (item.id === article.id ? article : item)),
+      );
+      setActive(article);
+      setMessage(publicSaveFeedback(data, "Perubahan tersimpan. Revisi konten telah dicatat."));
+    } catch {
+      setMessage("Layanan tidak tersedia. Coba lagi.");
+    } finally {
+      setPending(false);
+    }
   }
   async function changeStatus(article: Article, status: string) {
-    const response = await fetch(`/api/articles/${article.id}`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    const data = await response.json();
-    if (!response.ok) return setMessage(data.error ?? "Status gagal diubah.");
-    setArticles((current) => current.map((item) => (item.id === article.id ? data.article : item)));
-    setMessage(
-      publicSaveFeedback(
-        data,
-        status === "PUBLISHED" ? "Artikel dipublikasikan." : "Status artikel diperbarui.",
-      ),
-    );
+    setPending(true);
+    try {
+      const response = await fetch(`/api/articles/${article.id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await response.json();
+      if (!response.ok) return setMessage(data.error ?? "Status gagal diubah.");
+      setArticles((current) =>
+        current.map((item) => (item.id === article.id ? data.article : item)),
+      );
+      setMessage(
+        publicSaveFeedback(
+          data,
+          status === "PUBLISHED" ? "Artikel dipublikasikan." : "Status artikel diperbarui.",
+        ),
+      );
+    } finally {
+      setPending(false);
+    }
   }
   async function remove(article: Article) {
     if (!window.confirm("Hapus artikel ini? Riwayat artikel akan ikut dihapus.")) return;
-    const response = await fetch(`/api/articles/${article.id}`, { method: "DELETE" });
-    const data = await response.json();
-    if (!response.ok) return setMessage(data.error ?? "Artikel gagal dihapus.");
-    setArticles((current) => current.filter((item) => item.id !== article.id));
-    if (active?.id === article.id) setActive(null);
-    setMessage(publicSaveFeedback(data, "Artikel dihapus."));
+    setPending(true);
+    try {
+      const response = await fetch(`/api/articles/${article.id}`, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok) return setMessage(data.error ?? "Artikel gagal dihapus.");
+      setArticles((current) => current.filter((item) => item.id !== article.id));
+      if (active?.id === article.id) setActive(null);
+      setMessage(publicSaveFeedback(data, "Artikel dihapus."));
+    } finally {
+      setPending(false);
+    }
   }
   function startArticle() {
     setActive({
@@ -200,7 +236,7 @@ export function ArticlesPanel({
             <h2>Semua artikel</h2>
           </div>
           {canCreate && (
-            <button className="button button-primary" onClick={startArticle}>
+            <button className="button button-primary" onClick={startArticle} disabled={pending}>
               Artikel baru
             </button>
           )}
@@ -243,6 +279,8 @@ export function ArticlesPanel({
                   {canPublish && (
                     <button
                       className="text-button"
+                      disabled={pending}
+                      aria-busy={pending || undefined}
                       onClick={() =>
                         void changeStatus(
                           article,
@@ -250,11 +288,18 @@ export function ArticlesPanel({
                         )
                       }
                     >
+                      {pending && <span className="button-spinner" aria-hidden="true" />}
                       {article.status === "PUBLISHED" ? "Unpublish" : "Publish"}
                     </button>
                   )}
                   {canDelete && (
-                    <button className="text-button danger" onClick={() => void remove(article)}>
+                    <button
+                      className="text-button danger"
+                      disabled={pending}
+                      aria-busy={pending || undefined}
+                      onClick={() => void remove(article)}
+                    >
+                      {pending && <span className="button-spinner" aria-hidden="true" />}
                       Hapus
                     </button>
                   )}
@@ -270,7 +315,12 @@ export function ArticlesPanel({
         )}
       </section>
       {active && (
-        <form key={active.id} className="panel article-editor" onSubmit={save}>
+        <form
+          key={active.id}
+          className="panel article-editor"
+          onSubmit={save}
+          aria-busy={pending || undefined}
+        >
           <div className="page-editor-heading">
             <div>
               <p className="eyebrow">ARTICLE EDITOR</p>
@@ -402,25 +452,20 @@ export function ArticlesPanel({
                   const selectedImage = mediaItems.find((image) => image.id === imageChoice);
                   if (!selectedImage?.url)
                     return setMessage("Pilih gambar publik dari Media Library terlebih dahulu.");
-                  const alt = window.prompt("Alt text gambar", "") ?? "";
-                  const caption = window.prompt("Caption gambar (opsional)", "") ?? "";
-                  const escape = (value: string) =>
-                    value.replace(
-                      /[&<>"']/g,
-                      (char) =>
-                        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-                          char
-                        ]!,
-                    );
-                  document.execCommand(
-                    "insertHTML",
-                    false,
-                    `<figure><img src="${escape(selectedImage.url)}" alt="${escape(alt || selectedImage.altText || "")}">${caption ? `<figcaption>${escape(caption)}</figcaption>` : ""}</figure>`,
-                  );
+                  insertImage(selectedImage);
                 }}
               >
                 Gambar
               </button>
+              <InlineMediaUpload
+                compact
+                onUploaded={(uploaded) => {
+                  setMediaItems((current) => [uploaded, ...current]);
+                  setImageChoice(uploaded.id);
+                  insertImage(uploaded);
+                }}
+                onError={setMessage}
+              />
             </div>
             <div
               key={`${active.id}-${locale}`}
@@ -450,13 +495,6 @@ export function ArticlesPanel({
                 unggah foto melalui Media Library terlebih dahulu.
               </small>
             </label>
-            <InlineMediaUpload
-              onUploaded={(uploaded) => {
-                setMediaItems((current) => [uploaded, ...current]);
-                setImageChoice(uploaded.id);
-              }}
-              onError={setMessage}
-            />
             <fieldset className="article-choice">
               <legend>Kategori</legend>
               {categories.length ? (
@@ -633,8 +671,17 @@ export function ArticlesPanel({
               <button type="button" className="button" onClick={() => setActive(null)}>
                 Tutup
               </button>{" "}
-              <button className="button button-primary" disabled={!canCreate && !canUpdate}>
-                {active.id.startsWith("new:") ? "Buat draft" : "Simpan perubahan"}
+              <button
+                className="button button-primary"
+                disabled={pending || (!canCreate && !canUpdate)}
+                aria-busy={pending || undefined}
+              >
+                {pending && <span className="button-spinner" aria-hidden="true" />}
+                {pending
+                  ? "Menyimpan…"
+                  : active.id.startsWith("new:")
+                    ? "Buat draft"
+                    : "Simpan perubahan"}
               </button>
             </div>
           </div>

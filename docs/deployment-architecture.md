@@ -14,6 +14,11 @@ aplikasi. Environment variable diset per project di Vercel;
 `DATABASE_URL` tersedia pada kedua project dan hanya dipakai pada server side.
 Website memerlukan PostgreSQL untuk membaca halaman, navigation, dan artikel yang
 dipublikasikan. CMS menggunakan database yang sama untuk pengelolaan konten.
+Untuk runtime serverless, set `DATABASE_URL` ke endpoint transaction/serverless
+pooler provider dan `DATABASE_POOL_MAX=1` pada **kedua** project. Jangan
+menggunakan Session Pooler dengan batas client kecil untuk runtime aplikasi.
+Jika migration dijalankan dari pipeline, gunakan `DIRECT_DATABASE_URL` khusus
+untuk koneksi direct Prisma CLI.
 
 Atur Node.js Version project Vercel ke `22.x` atau lebih baru. Prisma 7
 memerlukan Node.js minimal `20.19.0` dan package aplikasi juga menetapkan

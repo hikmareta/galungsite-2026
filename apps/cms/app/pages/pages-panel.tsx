@@ -253,6 +253,7 @@ export function PagesPanel({
   );
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [saveStatus, setSaveStatus] = useState("Perubahan belum disimpan.");
   const [activeTab, setActiveTab] = useState<"sections" | "seo" | "settings">("sections");
   const [addSectionOpen, setAddSectionOpen] = useState(false);
   const sectionPickerClose = useRef<HTMLButtonElement>(null);
@@ -306,6 +307,7 @@ export function PagesPanel({
       (Array.isArray(translation?.sections) ? translation?.sections : []) as PageSection[],
     );
     setMessage("");
+    setSaveStatus("Menyimpan halaman baru…");
     setActiveTab("sections");
   }
 
@@ -330,11 +332,14 @@ export function PagesPanel({
       if (!response.ok) setMessage(data.error ?? "Gagal membuat halaman.");
       else {
         setPages((current) => [data.page, ...current]);
-        setMessage(publicSaveFeedback(data, "Halaman dibuat sebagai draft."));
+        const feedback = publicSaveFeedback(data, "Halaman dibuat sebagai draft.");
+        setMessage(feedback);
+        setSaveStatus(feedback);
         formElement.reset();
       }
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
+      setSaveStatus("Penyimpanan gagal. Coba lagi.");
     } finally {
       setPending(false);
     }
@@ -345,6 +350,7 @@ export function PagesPanel({
     if (!selected) return;
     setPending(true);
     setMessage("");
+    setSaveStatus("Menyimpan perubahan…");
     try {
       const response = await fetch(`/api/pages/${selected.id}`, {
         method: "PATCH",
@@ -365,17 +371,18 @@ export function PagesPanel({
       else {
         setPages((current) => current.map((page) => (page.id === selected.id ? data.page : page)));
         setSelected(data.page);
-        setMessage(
-          publicSaveFeedback(
-            data,
-            data.version
-              ? `Tersimpan sebagai revisi ${data.version}.`
-              : "Terjemahan baru berhasil dibuat.",
-          ),
+        const feedback = publicSaveFeedback(
+          data,
+          data.version
+            ? `Tersimpan sebagai revisi ${data.version}.`
+            : "Terjemahan baru berhasil dibuat.",
         );
+        setMessage(feedback);
+        setSaveStatus(feedback);
       }
     } catch {
       setMessage("Layanan tidak tersedia. Coba lagi.");
+      setSaveStatus("Penyimpanan gagal. Coba lagi.");
     } finally {
       setPending(false);
     }
@@ -453,6 +460,7 @@ export function PagesPanel({
       { type, data: structuredClone(definitions[type].defaults), visible: true },
     ]);
     setAddSectionOpen(false);
+    setSaveStatus("Section ditambahkan. Simpan draft untuk menerapkan perubahan.");
   }
   function duplicateSection(index: number) {
     setSections((current) => {
@@ -488,8 +496,13 @@ export function PagesPanel({
                 <option value="en">English</option>
               </select>
             </label>
-            <button className="button button-primary" disabled={pending}>
-              Buat draft
+            <button
+              className="button button-primary"
+              disabled={pending}
+              aria-busy={pending || undefined}
+            >
+              {pending && <span className="button-spinner" aria-hidden="true" />}
+              {pending ? "Menyimpan…" : "Buat draft"}
             </button>
           </form>
         )}
@@ -983,8 +996,15 @@ export function PagesPanel({
             </p>
           )}
           <div className="page-editor-footer">
-            <span>Perubahan disimpan sebagai revisi halaman.</span>
-            <button className="button button-primary" disabled={pending || !canUpdate}>
+            <span role="status" aria-live="polite">
+              {saveStatus}
+            </span>
+            <button
+              className="button button-primary"
+              disabled={pending || !canUpdate}
+              aria-busy={pending || undefined}
+            >
+              {pending && <span className="button-spinner" aria-hidden="true" />}
               {pending ? "Menyimpan…" : "Simpan draft"}
             </button>
           </div>

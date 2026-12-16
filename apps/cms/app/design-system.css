@@ -642,6 +642,10 @@ a {
 }
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 42px;
   border-radius: 10px;
   font-size: 12px;
@@ -652,6 +656,15 @@ a {
     border-color 150ms ease,
     box-shadow 150ms ease,
     transform 150ms ease;
+}
+.button-spinner {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 700ms linear infinite;
 }
 
 .ui-button {

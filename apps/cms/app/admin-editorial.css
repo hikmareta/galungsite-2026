@@ -97,13 +97,18 @@
 
 .inline-media-upload {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   align-items: end;
   gap: 10px;
   padding: 12px;
   border: 1px dashed #b8b4a5;
   border-radius: 10px;
   background: #faf8f0;
+}
+.inline-media-upload-compact {
+  width: 100%;
+  flex: 1 0 100%;
+  grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) auto;
 }
 
 .inline-media-upload label {
