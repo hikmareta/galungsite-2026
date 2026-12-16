@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Icon } from "@galung/ui";
 import { redirect } from "next/navigation";
 import { db } from "@galung/database";
-import { getSessionUser } from "@galung/auth";
+import { getSessionUser, hasPermission } from "@galung/auth";
 import { CmsShell } from "../components/cms-shell";
 
 export const dynamic = "force-dynamic";
@@ -62,6 +62,10 @@ async function getDashboardData(fromDate: Date | null) {
   };
 }
 
+function getRangeStart(days: number | null) {
+  return days ? new Date(Date.now() - days * 24 * 60 * 60 * 1000) : null;
+}
+
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -69,10 +73,11 @@ export default async function DashboardPage({
 }) {
   const user = await getSessionUser();
   if (!user) redirect("/login");
+  if (!hasPermission(user, "content.read")) redirect("/account");
   const filters = await searchParams;
   const range = ["7d", "30d", "90d", "all"].includes(filters.range ?? "") ? filters.range! : "30d";
   const days = range === "all" ? null : Number.parseInt(range, 10);
-  const fromDate = days ? new Date(Date.now() - days * 24 * 60 * 60 * 1000) : null;
+  const fromDate = getRangeStart(days);
 
   let dashboardData: Awaited<ReturnType<typeof getDashboardData>> | null = null;
   try {
@@ -88,8 +93,8 @@ export default async function DashboardPage({
           <p className="eyebrow">DASHBOARD</p>
           <h1>Data dashboard belum tersedia</h1>
           <p className="muted">
-            Kami tidak dapat memuat ringkasan saat ini. Konten tetap dapat dikelola melalui
-            navigasi di samping. Detail teknis telah dicatat di server.
+            Kami tidak dapat memuat ringkasan saat ini. Konten tetap dapat dikelola melalui navigasi
+            di samping. Detail teknis telah dicatat di server.
           </p>
         </section>
       </CmsShell>

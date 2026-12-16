@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { db } from "@galung/database";
-import { getSessionUser, hashPassword, verifyPassword, writeAuditLog } from "@galung/auth";
+import {
+  destroySession,
+  getSessionUser,
+  hashPassword,
+  revokeUserSessions,
+  verifyPassword,
+  writeAuditLog,
+} from "@galung/auth";
 export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Tidak diizinkan." }, { status: 401 });
@@ -46,6 +53,10 @@ export async function PATCH(request: Request) {
     },
     select: { id: true, name: true, email: true },
   });
+  if (changingPassword) {
+    await revokeUserSessions(user.id);
+    await destroySession();
+  }
   await writeAuditLog({
     action: "USER_CHANGE",
     entityType: "User",

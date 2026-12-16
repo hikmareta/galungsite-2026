@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-function isCrossOriginMutation(request: NextRequest) {
+function hasInvalidMutationOrigin(request: NextRequest) {
   if (!request.nextUrl.pathname.startsWith("/api/") || !MUTATING_METHODS.has(request.method))
     return false;
 
@@ -22,7 +22,7 @@ function isCrossOriginMutation(request: NextRequest) {
   if (origin) return !allowedOrigins.has(origin);
 
   const referer = request.headers.get("referer");
-  if (!referer) return false;
+  if (!referer) return true;
   try {
     return !allowedOrigins.has(new URL(referer).origin);
   } catch {
@@ -49,7 +49,7 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
-  if (isCrossOriginMutation(request)) {
+  if (hasInvalidMutationOrigin(request)) {
     const response = NextResponse.json(
       { error: "Origin request tidak diizinkan." },
       { status: 403, headers: { "cache-control": "no-store" } },

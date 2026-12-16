@@ -73,12 +73,12 @@ describe("Phase 8 CMS-to-web revalidation", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
-  it("gives the editor a recovery message when content was saved but the web was not refreshed", () => {
+  it("gives the editor clear public-website refresh feedback", () => {
     expect(
       publicSaveFeedback({ revalidation: { ok: false, attempts: 3 } }, "Artikel tersimpan."),
     ).toContain("Website publik belum diperbarui");
     expect(
       publicSaveFeedback({ revalidation: { ok: true, attempts: 1 } }, "Artikel tersimpan."),
-    ).toBe("Artikel tersimpan.");
+    ).toBe("Artikel tersimpan. Website publik berhasil diperbarui.");
   });
 });

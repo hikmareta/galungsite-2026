@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { db } from "@galung/database";
-import { getSessionUser, hasPermission, hashPassword, writeAuditLog } from "@galung/auth";
+import {
+  getSessionUser,
+  hasPermission,
+  hashPassword,
+  revokeUserSessions,
+  writeAuditLog,
+} from "@galung/auth";
 async function actor() {
   return getSessionUser();
 }
@@ -52,6 +58,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   });
   const operation =
     typeof body.isActive === "boolean" ? (body.isActive ? "ACTIVATE" : "DEACTIVATE") : "UPDATE";
+  if (roleIds || typeof body.isActive === "boolean" || body.password) await revokeUserSessions(id);
   await writeAuditLog({
     action: "USER_CHANGE",
     entityType: "User",

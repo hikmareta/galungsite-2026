@@ -61,7 +61,12 @@ export function InlineMediaUpload({
         Alt text
         <input ref={altInput} maxLength={500} placeholder="Deskripsikan isi foto" />
       </label>
-      <button type="button" className="button button-secondary" disabled={pending} onClick={() => void upload()}>
+      <button
+        type="button"
+        className="button button-secondary"
+        disabled={pending}
+        onClick={() => void upload()}
+      >
         {pending ? "Mengunggah…" : "Browse & upload"}
       </button>
       {message && <small role="status">{message}</small>}

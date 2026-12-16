@@ -64,6 +64,10 @@ export async function destroySession() {
   store.delete(SESSION_COOKIE);
 }
 
+export function revokeUserSessions(userId: string) {
+  return db.session.deleteMany({ where: { userId } });
+}
+
 export const hasRole = (user: SessionUser | null | undefined, role: string) =>
   Boolean(user?.roles.includes(role));
 export const hasPermission = (user: SessionUser | null | undefined, permission: string) =>
