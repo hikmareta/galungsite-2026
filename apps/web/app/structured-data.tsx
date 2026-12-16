@@ -1,8 +1,5 @@
-import { headers } from "next/headers";
-
-export async function StructuredData({ data }: { data: Record<string, unknown> }) {
+export function StructuredData({ data, nonce }: { data: Record<string, unknown>; nonce?: string }) {
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: json }} />
   );
@@ -10,11 +7,14 @@ export async function StructuredData({ data }: { data: Record<string, unknown> }
 
 export function BreadcrumbStructuredData({
   items,
+  nonce,
 }: {
   items: Array<{ name: string; url: string }>;
+  nonce?: string;
 }) {
   return (
     <StructuredData
+      nonce={nonce}
       data={{
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",

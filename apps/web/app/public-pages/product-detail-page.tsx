@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { db } from "@galung/database";
 import { SiteFrame } from "../site-frame";
@@ -72,10 +73,12 @@ export async function ProductDetailPage({ params }: Props) {
   const useCases = stringList(product.useCases);
   const releases = product.product.releases;
   const path = localizedPath(locale, `/products/${encodeURIComponent(slug)}`);
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <SiteFrame locale={locale} currentPath={path}>
       <article>
         <BreadcrumbStructuredData
+          nonce={nonce}
           items={[
             { name: "Galung", url: "https://galung.id" },
             {
@@ -86,6 +89,7 @@ export async function ProductDetailPage({ params }: Props) {
           ]}
         />
         <StructuredData
+          nonce={nonce}
           data={{
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",

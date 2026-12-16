@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { SiteFrame } from "../site-frame";
 import { getPublishedArticleBySlug } from "../public-content";
@@ -81,10 +82,12 @@ export async function LocalizedArticlePage({ params }: Props) {
   const article = await getArticle(locale, slug);
   if (!article) notFound();
   const path = localizedPath(locale, `/articles/${encodeURIComponent(slug)}`);
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <SiteFrame locale={locale} currentPath={path}>
       <article className="page-section article-page">
         <BreadcrumbStructuredData
+          nonce={nonce}
           items={[
             { name: "Galung", url: "https://galung.id" },
             {
@@ -95,6 +98,7 @@ export async function LocalizedArticlePage({ params }: Props) {
           ]}
         />
         <StructuredData
+          nonce={nonce}
           data={{
             "@context": "https://schema.org",
             "@type": "Article",

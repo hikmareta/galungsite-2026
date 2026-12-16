@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { db } from "@galung/database";
 import { SiteFrame } from "../site-frame";
@@ -85,10 +86,12 @@ export async function PortfolioDetailPage({ params }: Props) {
     ),
   ];
   const path = localizedPath(locale, `/portfolio/${encodeURIComponent(slug)}`);
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <SiteFrame locale={locale} currentPath={path}>
       <article className="portfolio-detail">
         <BreadcrumbStructuredData
+          nonce={nonce}
           items={[
             { name: "Galung", url: "https://galung.id" },
             {
@@ -99,6 +102,7 @@ export async function PortfolioDetailPage({ params }: Props) {
           ]}
         />
         <StructuredData
+          nonce={nonce}
           data={{
             "@context": "https://schema.org",
             "@type": "CreativeWork",
