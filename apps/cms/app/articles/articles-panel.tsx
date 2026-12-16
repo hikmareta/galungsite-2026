@@ -73,6 +73,7 @@ export function ArticlesPanel({
   const [revisions, setRevisions] = useState<Revision[]>([]);
   const [revisionMessage, setRevisionMessage] = useState("");
   const [imageChoice, setImageChoice] = useState("");
+  const [featuredImageId, setFeaturedImageId] = useState("");
   const [pending, setPending] = useState(false);
   const editor = useRef<HTMLDivElement>(null);
   const translation = active?.translations.find((item) => item.locale === locale);
@@ -100,6 +101,7 @@ export function ArticlesPanel({
     setLocale(translated?.locale ?? "id");
     setHtml(bodyHtml(translated?.body));
     setIsPublished(translated?.isPublished ?? false);
+    setFeaturedImageId(article.featuredImage?.id ?? "");
     setMessage("");
   }
   function toolbar(command: string, value?: string) {
@@ -134,7 +136,7 @@ export function ArticlesPanel({
       seoTitle: form.get("seoTitle"),
       seoDescription: form.get("seoDescription"),
       ...(canPublish ? { isPublished } : {}),
-      featuredImageId: form.get("featuredImageId") || null,
+      featuredImageId: featuredImageId || null,
       categoryIds: form.getAll("categoryIds"),
       tagIds: form.getAll("tagIds"),
       relatedIds: form.getAll("relatedIds"),
@@ -224,6 +226,7 @@ export function ArticlesPanel({
     });
     setLocale("id");
     setHtml("");
+    setFeaturedImageId("");
     setMessage("");
     setRevisions([]);
   }
@@ -482,7 +485,11 @@ export function ArticlesPanel({
           <div className="article-meta-grid">
             <label className="article-field">
               Foto kartu berita
-              <select name="featuredImageId" defaultValue={active.featuredImage?.id ?? ""}>
+              <select
+                name="featuredImageId"
+                value={featuredImageId}
+                onChange={(event) => setFeaturedImageId(event.target.value)}
+              >
                 <option value="">Gunakan gambar pertama dalam artikel</option>
                 {mediaItems.map((image) => (
                   <option value={image.id} key={image.id}>
@@ -491,10 +498,16 @@ export function ArticlesPanel({
                 ))}
               </select>
               <small>
-                Foto ini dipakai pada kartu berita di halaman utama dan daftar artikel. Kelola atau
-                unggah foto melalui Media Library terlebih dahulu.
+                Foto ini dipakai pada kartu berita di halaman utama dan daftar artikel.
               </small>
             </label>
+            <InlineMediaUpload
+              onUploaded={(uploaded) => {
+                setMediaItems((current) => [uploaded, ...current]);
+                setFeaturedImageId(uploaded.id);
+              }}
+              onError={setMessage}
+            />
             <fieldset className="article-choice">
               <legend>Kategori</legend>
               {categories.length ? (
